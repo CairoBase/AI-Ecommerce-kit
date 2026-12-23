@@ -4,7 +4,24 @@
 
 Un kit de démarrage e-commerce open source conçu pour les outils de programmation par IA. Choisissez le pays, l'activité, les langues, la devise, les moyens de paiement et de livraison, et obtenez une boutique fonctionnelle contenant uniquement ces éléments.
 
-**Statut : planification.** Il n'y a pas encore de code utilisable. Le plan complet est dans [IDEA.md](../../IDEA.md) (en arabe).
+**Statut : début du développement.** Une boutique pour l'Arabie saoudite fonctionne en local, avec paiement à la livraison et espace d'administration. Le paiement en ligne, les transporteurs et la CLI ne sont pas encore prêts. Le plan complet est dans [IDEA.md](../../IDEA.md) (en arabe).
+
+## Essayer
+
+Nécessite Node.js 22 ou plus récent. La base de données est incluse ; laissez-la tourner dans un second terminal.
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run db          # second terminal
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Le mot de passe d'administration est dans `apps/store/.env`. Ouvrez http://localhost:3000.
 
 ## Pourquoi
 
@@ -19,7 +36,7 @@ Créer une boutique avec l'IA consomme des tokens pour régénérer toujours le 
 
 ## Pays et langues prévus
 
-Première version : Égypte et Arabie saoudite, en arabe et en anglais, pour les boutiques de mode et d'électronique.
+Première version : Arabie saoudite, puis Égypte, en arabe et en anglais, pour les boutiques d'électronique.
 
 - **Pays (22) :** Égypte, Arabie saoudite, Émirats arabes unis, Koweït, Qatar, Maroc, États-Unis, Royaume-Uni, Allemagne, France, Espagne, Italie, Turquie, Canada, Mexique, Brésil, Inde, Indonésie, Chine, Japon, Russie, Australie
 - **Langues (13) :** anglais, arabe, français, espagnol, allemand, italien, turc, portugais brésilien, russe, hindi, indonésien, chinois simplifié, japonais

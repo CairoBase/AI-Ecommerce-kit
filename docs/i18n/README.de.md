@@ -4,7 +4,24 @@
 
 Ein Open-Source-Starterkit für E-Commerce, entwickelt für KI-Programmierwerkzeuge. Wähle Land, Branche, Sprachen, Währung, Zahlungs- und Versandarten und erhalte einen funktionierenden Shop, der nur diese Teile enthält.
 
-**Status: Planung.** Es gibt noch keinen nutzbaren Code. Der vollständige Plan steht in [IDEA.md](../../IDEA.md) (auf Arabisch).
+**Status: frühe Entwicklung.** Ein Shop für Saudi-Arabien läuft lokal, mit Zahlung per Nachnahme und Verwaltungsbereich. Online-Zahlungen, Versanddienste und das CLI sind noch nicht fertig. Der vollständige Plan steht in [IDEA.md](../../IDEA.md) (auf Arabisch).
+
+## Ausprobieren
+
+Benötigt Node.js 22 oder neuer. Die Datenbank ist enthalten; lass sie in einem zweiten Terminal laufen.
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run db          # second terminal
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Das Admin-Passwort steht in `apps/store/.env`. Öffne http://localhost:3000.
 
 ## Warum
 
@@ -19,7 +36,7 @@ Wer Shops mit KI baut, verbraucht Tokens, um immer wieder denselben Code für Wa
 
 ## Geplante Länder und Sprachen
 
-Erste Version: Ägypten und Saudi-Arabien, auf Arabisch und Englisch, für Mode- und Elektronikshops.
+Erste Version: Saudi-Arabien, danach Ägypten, auf Arabisch und Englisch, für Elektronikshops.
 
 - **Länder (22):** Ägypten, Saudi-Arabien, Vereinigte Arabische Emirate, Kuwait, Katar, Marokko, Vereinigte Staaten, Vereinigtes Königreich, Deutschland, Frankreich, Spanien, Italien, Türkei, Kanada, Mexiko, Brasilien, Indien, Indonesien, China, Japan, Russland, Australien
 - **Sprachen (13):** Englisch, Arabisch, Französisch, Spanisch, Deutsch, Italienisch, Türkisch, Portugiesisch (Brasilien), Russisch, Hindi, Indonesisch, Chinesisch (vereinfacht), Japanisch

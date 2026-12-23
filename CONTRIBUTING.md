@@ -2,15 +2,15 @@
 
 Issues and pull requests are welcome in Arabic or English. Code, identifiers and commit messages are in English.
 
-The project is still being planned, so please open an issue before writing a large change.
+The project is young, so please open an issue before writing a large change.
 
 ## What you can add
 
-| Contribution | Planned location | What to provide |
+| Contribution | Location | What to provide |
 |---|---|---|
 | Country | `presets/countries/` | Currency, tax, address format, regions, phone format |
 | Business type | `presets/businesses/` | Product attributes and page sections |
-| Language | `locales/` | Translations and text direction |
+| Language | `packages/locales/` | Translations and text direction |
 | Payment gateway | `packages/payments/` | An adapter for the shared payment interface, with tests |
 | Shipping carrier | `packages/shipping/` | An adapter for the shared shipping interface, with tests |
 
@@ -19,6 +19,10 @@ The planned countries and languages are listed in [docs/COUNTRIES.md](docs/COUNT
 ## README translations
 
 `README.md` (English) is the source, and translations are in `docs/i18n/`. The translations were drafted with AI, so corrections from native speakers are very welcome.
+
+## Before opening a pull request
+
+Run `npm test` and `npm run typecheck`. [AGENTS.md](AGENTS.md) maps the code and has step-by-step recipes.
 
 ## Rules
 

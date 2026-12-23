@@ -1,0 +1,25 @@
+{
+  "name": "ai-ecommerce-kit",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "workspaces": ["apps/*", "packages/*", "presets"],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db": "npm run db -w store",
+    "db:migrate": "npm run db:migrate -w store",
+    "db:seed": "npm run db:seed -w store",
+    "db:generate": "npm run generate -w @kit/db",
+    "dev": "npm run dev -w store",
+    "build": "npm run build -w store",
+    "start": "npm run start -w store",
+    "typecheck": "npm run typecheck -w store && tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

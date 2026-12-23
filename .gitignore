@@ -11,3 +11,7 @@ coverage/
 
 .claude/settings.local.json
 .DS_Store
+
+# Local database
+.data/
+next-env.d.ts

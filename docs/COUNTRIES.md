@@ -1,6 +1,6 @@
 # Countries and languages
 
-This is the roadmap, not a list of finished features. Nothing here is implemented yet.
+This is the roadmap, not a list of finished features. So far, only Saudi Arabia is implemented, in Arabic and English, with cash on delivery.
 
 **Wave 1** ships in the first version. **Wave 2** and **Wave 3** follow, and a country can move up when a contributor offers to build and maintain it.
 
@@ -10,8 +10,8 @@ This is the roadmap, not a list of finished features. Nothing here is implemente
 
 | Country | Code | Currency | Decimals | Default language | Local methods to evaluate | Wave |
 |---|---|---|---|---|---|---|
-| Egypt | EG | EGP | 2 | Arabic | Cash on delivery, Paymob, Fawry | 1 |
 | Saudi Arabia | SA | SAR | 2 | Arabic | mada, Moyasar, Tabby, Tamara | 1 |
+| Egypt | EG | EGP | 2 | Arabic | Cash on delivery, Paymob, Fawry | 1 |
 | United Arab Emirates | AE | AED | 2 | Arabic | Cards, Tabby, Tamara | 2 |
 | Kuwait | KW | KWD | 3 | Arabic | KNET | 2 |
 | Qatar | QA | QAR | 2 | Arabic | Cards | 2 |

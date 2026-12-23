@@ -4,7 +4,24 @@
 
 An open-source e-commerce starter kit built for AI coding tools. Pick your country, business type, languages, currency, payment and shipping methods, and get a working store containing only those parts.
 
-**Status: planning.** There is no usable code yet. The full plan is in [IDEA.md](IDEA.md) (Arabic).
+**Status: early development.** A store for Saudi Arabia runs locally, with cash on delivery and an admin area. Online payments, carriers and the CLI are not ready yet. The full plan is in [IDEA.md](IDEA.md) (Arabic).
+
+## Try it
+
+Needs Node.js 22 or later. The database is included; keep it running in a second terminal.
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run db          # second terminal
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Your admin password is in `apps/store/.env`. Open http://localhost:3000.
 
 ## Why
 
@@ -19,7 +36,7 @@ People building stores with AI spend tokens regenerating the same cart, orders, 
 
 ## Planned countries and languages
 
-First version: Egypt and Saudi Arabia, in Arabic and English, for fashion and electronics stores.
+First version: Saudi Arabia, then Egypt, in Arabic and English, for electronics stores.
 
 - **Countries (22):** Egypt, Saudi Arabia, United Arab Emirates, Kuwait, Qatar, Morocco, United States, United Kingdom, Germany, France, Spain, Italy, Türkiye, Canada, Mexico, Brazil, India, Indonesia, China, Japan, Russia, Australia
 - **Languages (13):** English, Arabic, French, Spanish, German, Italian, Turkish, Brazilian Portuguese, Russian, Hindi, Indonesian, Simplified Chinese, Japanese

@@ -4,7 +4,24 @@
 
 Yapay zekâ kodlama araçları için tasarlanmış açık kaynaklı bir e-ticaret başlangıç kiti. Ülkenizi, iş türünüzü, dilleri, para birimini, ödeme ve kargo yöntemlerini seçin; yalnızca bu parçaları içeren çalışan bir mağaza edinin.
 
-**Durum: planlama.** Henüz kullanılabilir kod yok. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
+**Durum: erken geliştirme.** Suudi Arabistan için bir mağaza, kapıda ödeme ve yönetim paneliyle yerel olarak çalışıyor. Çevrimiçi ödeme, kargo şirketleri ve CLI henüz hazır değil. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
+
+## Deneyin
+
+Node.js 22 veya üstü gerekir. Veritabanı dahildir; ikinci bir terminalde açık bırakın.
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run db          # second terminal
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Yönetici parolası `apps/store/.env` dosyasındadır. http://localhost:3000 adresini açın.
 
 ## Neden
 
@@ -19,7 +36,7 @@ Yapay zekâ ile mağaza kuranlar; sepet, sipariş, stok, ödeme ve yönetim kodu
 
 ## Planlanan ülkeler ve diller
 
-İlk sürüm: Mısır ve Suudi Arabistan, Arapça ve İngilizce, moda ve elektronik mağazaları için.
+İlk sürüm: önce Suudi Arabistan, ardından Mısır; Arapça ve İngilizce, elektronik mağazaları için.
 
 - **Ülkeler (22):** Mısır, Suudi Arabistan, Birleşik Arap Emirlikleri, Kuveyt, Katar, Fas, Amerika Birleşik Devletleri, Birleşik Krallık, Almanya, Fransa, İspanya, İtalya, Türkiye, Kanada, Meksika, Brezilya, Hindistan, Endonezya, Çin, Japonya, Rusya, Avustralya
 - **Diller (13):** İngilizce, Arapça, Fransızca, İspanyolca, Almanca, İtalyanca, Türkçe, Brezilya Portekizcesi, Rusça, Hintçe, Endonezce, Basitleştirilmiş Çince, Japonca

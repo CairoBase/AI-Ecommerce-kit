@@ -1,0 +1,35 @@
+"use client";
+
+import { startTransition, useActionState, type ReactNode } from "react";
+import type { FormState } from "@/lib/actions";
+
+/** A form that keeps what was typed when the server reports an error. */
+export function ActionForm(props: {
+  action: (state: FormState, form: FormData) => Promise<FormState>;
+  submit: string;
+  success?: string;
+  disabled?: boolean;
+  className?: string;
+  buttonClass?: string;
+  children?: ReactNode;
+}) {
+  const [state, run, pending] = useActionState(props.action, {});
+  return (
+    <form
+      className={props.className}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        startTransition(() => run(form));
+      }}
+    >
+      {props.children}
+      <button className={props.buttonClass ?? "button"} disabled={pending || props.disabled}>
+        {props.submit}
+      </button>
+      <p role="status" className={state.error ? "message error" : "message"}>
+        {!pending && (state.error ?? (state.ok ? props.success : null))}
+      </p>
+    </form>
+  );
+}

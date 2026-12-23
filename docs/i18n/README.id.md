@@ -4,7 +4,24 @@
 
 Starter kit e-commerce open source yang dirancang untuk alat pemrograman AI. Pilih negara, jenis usaha, bahasa, mata uang, metode pembayaran dan pengiriman, lalu dapatkan toko siap jalan yang hanya berisi bagian-bagian itu.
 
-**Status: perencanaan.** Belum ada kode yang bisa digunakan. Rencana lengkapnya ada di [IDEA.md](../../IDEA.md) (bahasa Arab).
+**Status: pengembangan awal.** Toko untuk Arab Saudi sudah berjalan secara lokal, dengan bayar di tempat dan panel admin. Pembayaran online, kurir, dan CLI belum siap. Rencana lengkapnya ada di [IDEA.md](../../IDEA.md) (bahasa Arab).
+
+## Coba
+
+Memerlukan Node.js 22 atau lebih baru. Database sudah disertakan; biarkan berjalan di terminal kedua.
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run db          # second terminal
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
+
+Kata sandi admin ada di `apps/store/.env`. Buka http://localhost:3000.
 
 ## Mengapa
 
@@ -19,7 +36,7 @@ Membangun toko dengan AI menghabiskan token untuk membuat ulang kode yang sama: 
 
 ## Negara dan bahasa yang direncanakan
 
-Versi pertama: Mesir dan Arab Saudi, dalam bahasa Arab dan Inggris, untuk toko fesyen dan elektronik.
+Versi pertama: Arab Saudi, lalu Mesir, dalam bahasa Arab dan Inggris, untuk toko elektronik.
 
 - **Negara (22):** Mesir, Arab Saudi, Uni Emirat Arab, Kuwait, Qatar, Maroko, Amerika Serikat, Inggris Raya, Jerman, Prancis, Spanyol, Italia, Turki, Kanada, Meksiko, Brasil, India, Indonesia, Tiongkok, Jepang, Rusia, Australia
 - **Bahasa (13):** Inggris, Arab, Prancis, Spanyol, Jerman, Italia, Turki, Portugis (Brasil), Rusia, Hindi, Indonesia, Tionghoa (Sederhana), Jepang

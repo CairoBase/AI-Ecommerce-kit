@@ -32,12 +32,12 @@
 ```text
 $ npx create-ai-ecommerce-kit my-store
 
-? Country    Egypt
-? Business   Fashion
+? Country    Saudi Arabia
+? Business   Electronics
 ? Languages  Arabic, English
-? Currency   EGP
-? Payment    Cash on delivery, Paymob
-? Shipping   Bosta
+? Currency   SAR
+? Payment    Cash on delivery
+? Shipping   Flat rate
 
 Done. Run: npm run dev
 ```
@@ -50,14 +50,16 @@ Done. Run: npm run dev
 
 ```ts
 // store.config.ts
+import { sa } from "@kit/presets/countries/sa";
+import { electronics } from "@kit/presets/businesses/electronics";
+
 export default defineStore({
-  country: "EG",
-  business: "fashion",
+  country: sa,
+  business: electronics,
   locales: ["ar", "en"],
   defaultLocale: "ar",
-  currencies: ["EGP"],
-  payments: ["cod", "paymob"],
-  shipping: ["bosta"],
+  payments: [cod({ fee: 1500 })],
+  shipping: flatRate({ price: 2500 }),
 });
 ```
 
@@ -69,7 +71,7 @@ export default defineStore({
 |---|---|---|
 | **النواة** | ثابتة في كل المتاجر | منتجات، سلة، طلبات، مخزون، عملاء، كوبونات، لوحة تحكم |
 | **الدولة** | بيانات وقواعد محلية | العملة، الضريبة، شكل العنوان، المناطق، صيغة الهاتف |
-| **النشاط** | خصائص المنتج والصفحات | أزياء: مقاس ولون. إلكترونيات: ضمان ومواصفات. أغذية: صلاحية ووزن |
+| **النشاط** | خصائص المنتج والصفحات | إلكترونيات: ضمان ومواصفات. أغذية: صلاحية ووزن |
 | **اللغة** | ترجمة واتجاه | عربي RTL، إنجليزي LTR |
 | **الدفع** | محوّل لكل بوابة | دفع عند الاستلام، Paymob، Moyasar، Stripe |
 | **الشحن** | محوّل لكل شركة | سعر ثابت حسب المنطقة، Bosta، Aramex |
@@ -90,7 +92,7 @@ export default defineStore({
 
 - **Next.js + TypeScript**: المتجر ولوحة التحكم والـ API في تطبيق واحد.
 - **Node.js**: منطق التجارة في حزم مستقلة عن Next.js، وأداة الـ CLI.
-- **PostgreSQL**: قاعدة البيانات، مع Drizzle أو Prisma (قرار مفتوح).
+- **PostgreSQL**: قاعدة البيانات، مع Drizzle.
 
 </div>
 
@@ -102,11 +104,11 @@ ai-ecommerce-kit/
 │   ├── db/               PostgreSQL schema and migrations
 │   ├── cli/              create-ai-ecommerce-kit
 │   ├── payments/         cod/  paymob/  moyasar/  stripe/
-│   └── shipping/         flat-rate/  bosta/  aramex/
+│   ├── shipping/         flat-rate/  bosta/  aramex/
+│   └── locales/          ar/  en/  fr/  es/  ...
 ├── presets/
-│   ├── countries/        eg/  sa/  ae/  us/  de/  ...
-│   └── businesses/       fashion/  electronics/  grocery/
-├── locales/              ar/  en/  fr/  es/  ...
+│   ├── countries/        sa/  eg/  ae/  us/  de/  ...
+│   └── businesses/       electronics/  grocery/  ...
 └── AGENTS.md
 ```
 
@@ -140,27 +142,27 @@ interface PaymentProvider {
 
 | داخل | مؤجل |
 |---|---|
-| مصر والسعودية | 20 دولة تانية على مرحلتين |
-| أزياء وإلكترونيات | باقي الأنشطة |
+| السعودية أولًا، ثم مصر | 20 دولة تانية على مرحلتين |
+| إلكترونيات | باقي الأنشطة |
 | عربي وإنجليزي | 11 لغة تانية على مرحلتين |
 | دفع عند الاستلام + بوابة لكل دولة | التقسيط والمحافظ |
 | شحن بسعر ثابت + شركة واحدة | مقارنة أسعار الشحن |
 | متجر ولوحة تحكم أساسية | تعدد البائعين، تطبيق موبايل، واجهة اختيار على الويب |
 
-دولتين ونشاطين هم أقل عدد يثبت إن التركيب شغال فعلًا، مش متفصّل على حالة واحدة.
+السعودية والإلكترونيات هم البداية. إضافة دولة تانية هي اللي هتثبت إن التركيب شغال فعلًا، مش متفصّل على حالة واحدة.
 
 ## الدول واللغات
 
 الخطة تغطي **22 دولة و13 لغة**، بالعملات وطرق الدفع المرشحة لكل دولة، في [docs/COUNTRIES.md](docs/COUNTRIES.md):
 
-- **الموجة 1:** مصر، السعودية.
+- **الموجة 1:** السعودية، ثم مصر.
 - **الموجة 2:** الإمارات، الكويت، قطر، المغرب، أمريكا، بريطانيا، ألمانيا، فرنسا، إسبانيا، إيطاليا، تركيا.
 - **الموجة 3:** كندا، المكسيك، البرازيل، الهند، إندونيسيا، الصين، اليابان، روسيا، أستراليا.
 
 ## مراحل التنفيذ
 
-1. **النواة**: متجر واحد كامل (مصر، أزياء، دفع عند الاستلام) من المنتج للطلب.
-2. **الفصل**: نقل كل ما هو خاص بالدولة والنشاط لملفات presets، وإضافة السعودية والإلكترونيات.
+1. **النواة (تمت)**: متجر واحد كامل (السعودية، إلكترونيات، دفع عند الاستلام) من المنتج للطلب، وكل ما هو خاص بالدولة والنشاط في ملفات presets من البداية.
+2. **الدولة الثانية**: إضافة مصر من غير تعديل النواة، وده اختبار للفصل.
 3. **المحوّلات**: بوابات الدفع والشحن الحقيقية باختباراتها.
 4. **الـ CLI**: تركيب المشروع حسب الاختيارات.
 5. **طبقة الذكاء الاصطناعي**: `AGENTS.md` والوصفات وقياس التوكنز.
@@ -192,7 +194,6 @@ interface PaymentProvider {
 ## قرارات مفتوحة
 
 - الرخصة: الاقتراح MIT لأنها الأسهل للانتشار.
-- Drizzle أو Prisma.
 - مصدر الدخل إن وُجد: قوالب مدفوعة، استضافة، أو خدمات تنفيذ.
 
 ## الحقوق
