@@ -4,7 +4,7 @@
 
 Uno starter kit open source per e-commerce, pensato per gli strumenti di programmazione con IA. Scegli paese, tipo di attività, lingue, valuta, metodi di pagamento e spedizione, e ottieni un negozio funzionante che contiene solo quelle parti.
 
-**Stato: sviluppo iniziale.** Un negozio per l'Arabia Saudita funziona in locale, con pagamento alla consegna e area di amministrazione. Pagamenti online, corrieri e CLI non sono ancora pronti. Il piano completo è in [IDEA.md](../../IDEA.md) (in arabo).
+**Stato: sviluppo iniziale.** Un negozio per l'Arabia Saudita o l'Egitto funziona in locale, con pagamento alla consegna e area di amministrazione. Pagamenti online, corrieri e CLI non sono ancora pronti. Il piano completo è in [IDEA.md](../../IDEA.md) (in arabo).
 
 ## Provalo
 

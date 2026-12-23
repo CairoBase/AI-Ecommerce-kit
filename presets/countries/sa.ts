@@ -4,6 +4,7 @@ export const sa: CountryPreset = {
   code: "SA",
   name: { ar: "المملكة العربية السعودية", en: "Saudi Arabia" },
   currency: { code: "SAR", decimals: 2 },
+  demoPriceMultiplier: 1,
   tax: {
     name: { ar: "ضريبة القيمة المضافة", en: "VAT" },
     rateBps: 1500,
@@ -11,6 +12,7 @@ export const sa: CountryPreset = {
     reviewedAt: "2026-12-23",
   },
   phone: {
+    label: { ar: "رقم الجوال", en: "Mobile number" },
     placeholder: "05XXXXXXXX",
     normalize(input) {
       const digits = latinDigits(input).replace(/[\s()+-]/g, "");
@@ -18,6 +20,7 @@ export const sa: CountryPreset = {
       return match ? `+966${match[1]}` : null;
     },
   },
+  regionLabel: { ar: "المنطقة", en: "Region" },
   regions: [
     { code: "SA-01", name: { ar: "الرياض", en: "Riyadh" } },
     { code: "SA-02", name: { ar: "مكة المكرمة", en: "Makkah" } },

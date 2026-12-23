@@ -60,7 +60,7 @@ export function CheckoutForm(props: { locale: string; checkoutKey: string; subto
             {problem("name")}
           </label>
           <label>
-            {m.phone}
+            {t(country.phone.label)}
             <input
               name="phone"
               type="tel"
@@ -76,9 +76,9 @@ export function CheckoutForm(props: { locale: string; checkoutKey: string; subto
         <fieldset>
           <legend>{m.deliveryAddress}</legend>
           <label>
-            {m.region}
+            {t(country.regionLabel)}
             <select name="region" required value={region} onChange={(e) => setRegion(e.target.value)} aria-invalid={invalid("region")}>
-              <option value="">{m.chooseRegion}</option>
+              <option value="">{m.choose}</option>
               {country.regions.map((r) => (
                 <option key={r.code} value={r.code}>
                   {t(r.name)}
@@ -91,7 +91,7 @@ export function CheckoutForm(props: { locale: string; checkoutKey: string; subto
             const name = `address.${field.key}`;
             return (
               <label key={field.key}>
-                {t(field.label)}
+                {t(field.label)}{!field.required && ` (${m.optional})`}
                 <input
                   name={name}
                   required={field.required}

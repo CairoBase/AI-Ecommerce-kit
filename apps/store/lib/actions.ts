@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_CART_LINES, MAX_QUANTITY, OrderError, validateFields, latinDigits } from "@kit/core";
-import { placeOrder } from "@kit/db";
+import { getCartLines, placeOrder } from "@kit/db";
 import store from "@/store.config";
 import { readCart, writeCart } from "./cart";
 import { db } from "./db";
@@ -57,9 +57,12 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
 
   let orderId: string;
   try {
+    // Leaves out products no longer sold, as the cart page does. If that changes
+    // the total the customer saw, placeOrder refuses the order.
+    const lines = await getCartLines(db(), await readCart());
     const order = await placeOrder(db(), store, {
       checkoutKey: z.uuid().parse(input.checkoutKey),
-      items: await readCart(),
+      items: lines.map((l) => ({ variantId: l.variant.id, quantity: l.quantity })),
       customerName,
       phone,
       regionCode: String(input.region),

@@ -75,7 +75,7 @@ function reader(form: FormData, locale: string) {
 }
 
 const wholeNumber = (value: string) => (/^\d{1,7}$/.test(value) ? Number(value) : null);
-// Keeps every order total inside PostgreSQL's integer range.
+// Rejects typing mistakes and amounts too large for an integer column.
 const price = (value: string) => {
   const amount = toMinor(value, store.country.currency);
   return amount !== null && amount <= 100_000_000 ? amount : null;

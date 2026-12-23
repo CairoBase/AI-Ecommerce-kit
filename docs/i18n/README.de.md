@@ -4,7 +4,7 @@
 
 Ein Open-Source-Starterkit für E-Commerce, entwickelt für KI-Programmierwerkzeuge. Wähle Land, Branche, Sprachen, Währung, Zahlungs- und Versandarten und erhalte einen funktionierenden Shop, der nur diese Teile enthält.
 
-**Status: frühe Entwicklung.** Ein Shop für Saudi-Arabien läuft lokal, mit Zahlung per Nachnahme und Verwaltungsbereich. Online-Zahlungen, Versanddienste und das CLI sind noch nicht fertig. Der vollständige Plan steht in [IDEA.md](../../IDEA.md) (auf Arabisch).
+**Status: frühe Entwicklung.** Ein Shop für Saudi-Arabien oder Ägypten läuft lokal, mit Zahlung per Nachnahme und Verwaltungsbereich. Online-Zahlungen, Versanddienste und das CLI sind noch nicht fertig. Der vollständige Plan steht in [IDEA.md](../../IDEA.md) (auf Arabisch).
 
 ## Ausprobieren
 

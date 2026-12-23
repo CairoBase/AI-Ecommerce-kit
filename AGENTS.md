@@ -36,7 +36,9 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 ## Recipes
 
-**Add a country:** copy `presets/countries/sa.ts`, change every value, cite an official tax source with a review date, then import it in `store.config.ts`. Add phone and address tests to `packages/core/test/core.test.ts`.
+**Add a country:** copy `presets/countries/sa.ts`, change every value, cite an official tax source with a review date, then add an example config in `apps/store/examples/`. Add it to the shared preset tests in `packages/core/test/core.test.ts`, with its own phone and address tests.
+
+**Switch country:** copy a file from `apps/store/examples/` over `store.config.ts` and use a new database. Saved prices are not converted.
 
 **Add a product field:** add it to `attributes` in the business preset. The admin form and product page pick it up. No migration is needed.
 

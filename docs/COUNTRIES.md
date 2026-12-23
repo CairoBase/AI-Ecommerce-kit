@@ -1,6 +1,6 @@
 # Countries and languages
 
-This is the roadmap, not a list of finished features. So far, only Saudi Arabia is implemented, in Arabic and English, with cash on delivery.
+This is the roadmap, not a list of finished features. So far, Saudi Arabia and Egypt are implemented, in Arabic and English, with cash on delivery.
 
 **Wave 1** ships in the first version. **Wave 2** and **Wave 3** follow, and a country can move up when a contributor offers to build and maintain it.
 

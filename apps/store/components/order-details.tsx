@@ -25,8 +25,8 @@ export function OrderDetails({ order, locale }: { order: NonNullable<Awaited<Ret
         <h2>{m.deliveryAddress}</h2>
         <dl className="specs">
           <div><dt>{m.fullName}</dt><dd>{order.customerName}</dd></div>
-          <div><dt>{m.phone}</dt><dd><bdi dir="ltr">{order.phone}</bdi></dd></div>
-          <div><dt>{m.region}</dt><dd>{region ? t(region.name) : order.regionCode}</dd></div>
+          <div><dt>{t(store.country.phone.label)}</dt><dd><bdi dir="ltr">{order.phone}</bdi></dd></div>
+          <div><dt>{t(store.country.regionLabel)}</dt><dd>{region ? t(region.name) : order.regionCode}</dd></div>
           {store.country.addressFields.map(
             (f) =>
               order.address[f.key] && (

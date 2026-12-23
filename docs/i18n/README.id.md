@@ -4,7 +4,7 @@
 
 Starter kit e-commerce open source yang dirancang untuk alat pemrograman AI. Pilih negara, jenis usaha, bahasa, mata uang, metode pembayaran dan pengiriman, lalu dapatkan toko siap jalan yang hanya berisi bagian-bagian itu.
 
-**Status: pengembangan awal.** Toko untuk Arab Saudi sudah berjalan secara lokal, dengan bayar di tempat dan panel admin. Pembayaran online, kurir, dan CLI belum siap. Rencana lengkapnya ada di [IDEA.md](../../IDEA.md) (bahasa Arab).
+**Status: pengembangan awal.** Toko untuk Arab Saudi atau Mesir sudah berjalan secara lokal, dengan bayar di tempat dan panel admin. Pembayaran online, kurir, dan CLI belum siap. Rencana lengkapnya ada di [IDEA.md](../../IDEA.md) (bahasa Arab).
 
 ## Coba
 

@@ -27,6 +27,8 @@ export interface CountryPreset {
   code: string;
   name: Text;
   currency: Currency;
+  /** Turns the demo catalogue's riyal prices into believable local ones. Not an exchange rate. */
+  demoPriceMultiplier: number;
   tax: {
     name: Text;
     /** Basis points: 1500 is 15%. */
@@ -35,7 +37,9 @@ export interface CountryPreset {
     source: string;
     reviewedAt: string;
   };
-  phone: { placeholder: string; normalize(input: string): string | null };
+  phone: { label: Text; placeholder: string; normalize(input: string): string | null };
+  /** What a region is called: region, governorate, state... */
+  regionLabel: Text;
   regions: Region[];
   addressFields: Field[];
 }
@@ -47,7 +51,7 @@ export interface DemoProduct {
   description: Text;
   imageUrl: string;
   attributes: Record<string, string>;
-  /** Prices are in whole currency units, for example 1299 riyals. */
+  /** Prices are in riyals; see CountryPreset.demoPriceMultiplier. */
   variants: { sku: string; label: Text; price: number; stock: number }[];
 }
 

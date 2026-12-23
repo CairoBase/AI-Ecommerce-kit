@@ -4,7 +4,7 @@
 
 Un kit de inicio de comercio electrónico de código abierto, pensado para herramientas de programación con IA. Elige país, tipo de negocio, idiomas, moneda, métodos de pago y envío, y obtén una tienda funcional que contiene solo esas partes.
 
-**Estado: desarrollo inicial.** Una tienda para Arabia Saudí funciona en local, con pago contra reembolso y panel de administración. Los pagos en línea, los transportistas y la CLI aún no están listos. El plan completo está en [IDEA.md](../../IDEA.md) (en árabe).
+**Estado: desarrollo inicial.** Una tienda para Arabia Saudí o Egipto funciona en local, con pago contra reembolso y panel de administración. Los pagos en línea, los transportistas y la CLI aún no están listos. El plan completo está en [IDEA.md](../../IDEA.md) (en árabe).
 
 ## Pruébalo
 

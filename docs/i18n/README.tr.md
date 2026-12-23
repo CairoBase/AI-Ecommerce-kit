@@ -4,7 +4,7 @@
 
 Yapay zekâ kodlama araçları için tasarlanmış açık kaynaklı bir e-ticaret başlangıç kiti. Ülkenizi, iş türünüzü, dilleri, para birimini, ödeme ve kargo yöntemlerini seçin; yalnızca bu parçaları içeren çalışan bir mağaza edinin.
 
-**Durum: erken geliştirme.** Suudi Arabistan için bir mağaza, kapıda ödeme ve yönetim paneliyle yerel olarak çalışıyor. Çevrimiçi ödeme, kargo şirketleri ve CLI henüz hazır değil. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
+**Durum: erken geliştirme.** Suudi Arabistan veya Mısır için bir mağaza, kapıda ödeme ve yönetim paneliyle yerel olarak çalışıyor. Çevrimiçi ödeme, kargo şirketleri ve CLI henüz hazır değil. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
 
 ## Deneyin
 

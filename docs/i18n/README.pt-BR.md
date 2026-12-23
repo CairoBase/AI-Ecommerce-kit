@@ -4,7 +4,7 @@
 
 Um kit inicial de e-commerce de código aberto, feito para ferramentas de programação com IA. Escolha país, tipo de negócio, idiomas, moeda, formas de pagamento e envio, e receba uma loja funcional contendo apenas essas partes.
 
-**Status: desenvolvimento inicial.** Uma loja para a Arábia Saudita roda localmente, com pagamento na entrega e painel de administração. Pagamentos online, transportadoras e a CLI ainda não estão prontos. O plano completo está em [IDEA.md](../../IDEA.md) (em árabe).
+**Status: desenvolvimento inicial.** Uma loja para a Arábia Saudita ou o Egito roda localmente, com pagamento na entrega e painel de administração. Pagamentos online, transportadoras e a CLI ainda não estão prontos. O plano completo está em [IDEA.md](../../IDEA.md) (em árabe).
 
 ## Experimente
 

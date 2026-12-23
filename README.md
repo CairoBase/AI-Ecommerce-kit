@@ -4,7 +4,7 @@
 
 An open-source e-commerce starter kit built for AI coding tools. Pick your country, business type, languages, currency, payment and shipping methods, and get a working store containing only those parts.
 
-**Status: early development.** A store for Saudi Arabia runs locally, with cash on delivery and an admin area. Online payments, carriers and the CLI are not ready yet. The full plan is in [IDEA.md](IDEA.md) (Arabic).
+**Status: early development.** A store for Saudi Arabia or Egypt runs locally, with cash on delivery and an admin area. Online payments, carriers and the CLI are not ready yet. The full plan is in [IDEA.md](IDEA.md) (Arabic).
 
 ## Try it
 
@@ -22,6 +22,8 @@ npm run dev
 ```
 
 Your admin password is in `apps/store/.env`. Open http://localhost:3000.
+
+The default store is Saudi. For Egypt, copy `apps/store/examples/egypt.config.ts` over `apps/store/store.config.ts` before `npm run db`.
 
 ## Why
 

@@ -24,7 +24,7 @@ export const electronics: BusinessPreset = {
   cardAttributes: ["brand", "keySpec"],
   demo: {
     categories: [
-      { slug: "phones", name: { ar: "جوالات وأجهزة لوحية", en: "Phones and tablets" } },
+      { slug: "phones", name: { ar: "هواتف وأجهزة لوحية", en: "Phones and tablets" } },
       { slug: "computers", name: { ar: "كمبيوتر", en: "Computers" } },
       { slug: "audio", name: { ar: "صوتيات", en: "Audio" } },
       { slug: "accessories", name: { ar: "ملحقات", en: "Accessories" } },
@@ -33,7 +33,7 @@ export const electronics: BusinessPreset = {
       {
         slug: "nura-x2-phone",
         category: "phones",
-        name: { ar: "جوال نورا X2", en: "Nura X2 phone" },
+        name: { ar: "هاتف نورا X2", en: "Nura X2 phone" },
         description: {
           ar: "شاشة 6.5 بوصة وشريحتان، وبطارية تكفي يوم عمل كامل.",
           en: "A 6.5-inch display, dual SIM, and a battery that lasts a full working day.",
@@ -128,7 +128,7 @@ export const electronics: BusinessPreset = {
         category: "accessories",
         name: { ar: "بطارية متنقلة زاد", en: "Zad power bank" },
         description: {
-          ar: "تشحن الجوال ثلاث مرات تقريبًا، وتدعم الشحن السريع.",
+          ar: "تشحن الهاتف ثلاث مرات تقريبًا، وتدعم الشحن السريع.",
           en: "Charges a phone about three times, with fast charging.",
         },
         imageUrl: "/products/powerbank.svg",
