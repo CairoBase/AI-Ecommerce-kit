@@ -6,7 +6,7 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 | To change | Go to |
 |---|---|
-| Store name, fees, shipping prices, enabled methods | `apps/store/store.config.ts` |
+| Store name, fees, shipping prices, enabled methods, demo footer | `apps/store/store.config.ts` |
 | Tax, regions, phone and address rules | `presets/countries/<code>.ts` |
 | Product fields and demo catalogue | `presets/businesses/<name>.ts` |
 | Interface text | `packages/locales/<code>.ts` |
@@ -19,6 +19,8 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 ## Commands
 
+- `npm run setup`: creates `apps/store/.env` with random secrets. Run once.
+- `npm run dev:local`: starts a local database, updates it, adds demo products and starts the store on port 3000. Needs no other setup.
 - `npm test`: core and order tests. Needs no database.
 - `npm run typecheck`
 - `npm run build`
@@ -36,10 +38,10 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 ## Recipes
 
-**Add a country:** copy `presets/countries/sa.ts`, change every value, cite an official tax source with a review date, then add an example config in `apps/store/examples/`. Add it to the shared preset tests in `packages/core/test/core.test.ts`, with its own phone and address tests.
+**Add a country:** copy a file in `presets/countries/`, change every value, cite an official tax source with a review date, then import it in `store.config.ts`. `presets/test/countries.test.ts` checks it automatically; add phone and address tests beside it.
 
-**Switch country:** copy a file from `apps/store/examples/` over `store.config.ts` and use a new database. Saved prices are not converted.
+**Switch country:** change `country` in `store.config.ts`, replace the region codes and prices below it, and use a new database. Saved prices are not converted.
 
 **Add a product field:** add it to `attributes` in the business preset. The admin form and product page pick it up. No migration is needed.
 
-**Add a language:** copy `packages/locales/en.ts`, type it as `Messages`, register it in `apps/store/lib/i18n.ts`, and add its code to `locales` in `store.config.ts`. Presets fall back to English for text they do not have.
+**Add a language:** copy `packages/locales/en.ts`, type it as `Messages`, register it in `packages/locales/index.ts`, and add its code to `locales` in `store.config.ts`. Presets fall back to English for text they do not have.

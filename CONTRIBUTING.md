@@ -16,6 +16,11 @@ The project is young, so please open an issue before writing a large change.
 
 The planned countries and languages are listed in [docs/COUNTRIES.md](docs/COUNTRIES.md).
 
+A new country also needs:
+
+- a config in `apps/store/examples/`
+- an entry in `packages/cli/src/options.js` and `packages/cli/src/template.js`, so the create command offers it
+
 ## README translations
 
 `README.md` (English) is the source, and translations are in `docs/i18n/`. The translations were drafted with AI, so corrections from native speakers are very welcome.

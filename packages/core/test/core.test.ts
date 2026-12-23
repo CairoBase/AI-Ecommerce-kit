@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { calculateTotals, formatMoney, includedTax, nextStatuses, toMajor, toMinor, validateFields } from "@kit/core";
+import { calculateTotals, formatMoney, includedTax, nextStatuses, toMajor, toMinor } from "@kit/core";
 import { flatRate } from "@kit/shipping/flat-rate";
-import { eg } from "@kit/presets/countries/eg";
-import { sa } from "@kit/presets/countries/sa";
 
-const SAR = sa.currency;
+const SAR = { code: "SAR", decimals: 2 };
 const KWD = { code: "KWD", decimals: 3 };
 const JPY = { code: "JPY", decimals: 0 };
 
@@ -54,52 +52,6 @@ describe("flat rate shipping", () => {
   it("is free from the threshold, except where not served", () => {
     expect(shipping.quote({ regionCode: "SA-02", subtotal: 50000 })).toBe(0);
     expect(shipping.quote({ regionCode: "SA-10", subtotal: 50000 })).toBeNull();
-  });
-});
-
-describe.each([sa, eg])("$code preset", (country) => {
-  it("has unique region codes and address keys", () => {
-    for (const keys of [country.regions.map((r) => r.code), country.addressFields.map((f) => f.key)])
-      expect(new Set(keys).size).toBe(keys.length);
-  });
-  it("cites its tax source", () => {
-    expect(country.tax.source).toMatch(/^https:/);
-    expect(country.tax.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  });
-  it("has Arabic and English text everywhere", () => {
-    const texts = [country.name, country.tax.name, country.phone.label, country.regionLabel, ...country.regions.map((r) => r.name), ...country.addressFields.flatMap((f) => (f.hint ? [f.label, f.hint] : [f.label]))];
-    for (const value of texts) expect(value).toEqual({ ar: expect.stringMatching(/./), en: expect.stringMatching(/./) });
-  });
-});
-
-describe("Egypt preset", () => {
-  it("has the 27 governorates", () => expect(eg.regions).toHaveLength(27));
-  it("normalizes mobile numbers, including Arabic digits", () => {
-    for (const input of ["01012345678", "1012345678", "+20 101 234 5678", "00201012345678", "٠١٠١٢٣٤٥٦٧٨"])
-      expect(eg.phone.normalize(input)).toBe("+201012345678");
-    for (const input of ["0212345678", "01312345678", "0101234567", "0512345678", ""]) expect(eg.phone.normalize(input)).toBeNull();
-  });
-  it("needs a street address but not a postal code", () => {
-    const good = { city: "مدينة نصر", area: "الحي السابع", street: "شارع تجريبي", building: "12" };
-    expect(validateFields(eg.addressFields, good).errors).toEqual([]);
-    expect(validateFields(eg.addressFields, { ...good, building: "", postalCode: "123" }).errors).toEqual(["building", "postalCode"]);
-  });
-  it("extracts 14% VAT", () => expect(includedTax(11400, eg.tax.rateBps)).toBe(1400));
-});
-
-describe("Saudi Arabia preset", () => {
-  it("has the 13 regions, each with a unique code", () => {
-    expect(new Set(sa.regions.map((r) => r.code)).size).toBe(13);
-  });
-  it("normalizes mobile numbers, including Arabic digits", () => {
-    for (const input of ["0512345678", "512345678", "+966 51 234 5678", "00966512345678", "٠٥١٢٣٤٥٦٧٨"])
-      expect(sa.phone.normalize(input)).toBe("+966512345678");
-    for (const input of ["0112345678", "05123", "+20 100 000 0000", ""]) expect(sa.phone.normalize(input)).toBeNull();
-  });
-  it("validates the National Address", () => {
-    const good = { shortAddress: "rrrd2929", city: "الرياض", district: "العارض", street: "ريحانة بنت زيد", building: "2929", secondary: "8118", postalCode: "13337" };
-    expect(validateFields(sa.addressFields, good)).toMatchObject({ errors: [], values: { shortAddress: "RRRD2929" } });
-    expect(validateFields(sa.addressFields, { ...good, postalCode: "1333", street: " " }).errors).toEqual(["street", "postalCode"]);
   });
 });
 

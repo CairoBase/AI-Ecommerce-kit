@@ -12,6 +12,7 @@
     "db:seed": "npm run db:seed -w store",
     "db:generate": "npm run generate -w @kit/db",
     "dev": "npm run dev -w store",
+    "dev:local": "npm run dev:local -w store",
     "build": "npm run build -w store",
     "start": "npm run start -w store",
     "typecheck": "npm run typecheck -w store && tsc -p tsconfig.json",

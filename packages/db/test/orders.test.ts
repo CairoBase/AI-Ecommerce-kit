@@ -4,22 +4,34 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { defineStore, type StoreConfig } from "@kit/core";
+import { defineStore, type CountryPreset, type StoreConfig } from "@kit/core";
 import { changeOrderStatus, connect, getOrder, listProducts, placeOrder, schema, seedDemo, updateVariant, type Db } from "@kit/db";
 import { migrationsFolder, runMigrations } from "@kit/db/migrate";
 import { cod } from "@kit/payments/cod";
 import { electronics } from "@kit/presets/businesses/electronics";
-import { sa } from "@kit/presets/countries/sa";
 import { flatRate } from "@kit/shipping/flat-rate";
+
+// A made-up country, so these tests pass whichever countries are installed.
+const testland: CountryPreset = {
+  code: "TL",
+  name: { en: "Testland" },
+  currency: { code: "SAR", decimals: 2 },
+  demoPriceMultiplier: 1,
+  tax: { name: { en: "VAT" }, rateBps: 1500, source: "https://example.com", reviewedAt: "2026-01-01" },
+  phone: { label: { en: "Phone" }, placeholder: "", normalize: (input) => input },
+  regionLabel: { en: "Region" },
+  regions: [{ code: "NEAR", name: { en: "Near" } }, { code: "UNSERVED", name: { en: "Unserved" } }],
+  addressFields: [],
+};
 
 const store: StoreConfig = defineStore({
   name: { en: "Test" },
-  country: sa,
+  country: testland,
   business: electronics,
   locales: ["ar", "en"],
   defaultLocale: "ar",
   payments: [cod({ fee: 1500, maxTotal: 500000 })],
-  shipping: flatRate({ price: 2500, regions: { "SA-10": null } }),
+  shipping: flatRate({ price: 2500, regions: { "UNSERVED": null } }),
 });
 
 let db: Db;
@@ -57,7 +69,7 @@ async function order(sku: string, quantity: number, change: Partial<Parameters<t
     items: [{ variantId: variant.id, quantity }],
     customerName: "Test Customer",
     phone: "+966500000000",
-    regionCode: "SA-01",
+    regionCode: "NEAR",
     address: { city: "Riyadh" },
     paymentProvider: "cod",
     expectedTotal: variant.price * quantity + 2500 + 1500,
@@ -97,7 +109,7 @@ describe("placeOrder", () => {
 
   it("gives the stock back when a later check fails", async () => {
     await expect(order("ZAD-P20", 1, { expectedTotal: 1 })).rejects.toMatchObject({ code: "PRICE_CHANGED" });
-    await expect(order("ZAD-P20", 1, { regionCode: "SA-10" })).rejects.toMatchObject({ code: "REGION_NOT_SERVED" });
+    await expect(order("ZAD-P20", 1, { regionCode: "UNSERVED" })).rejects.toMatchObject({ code: "REGION_NOT_SERVED" });
     await expect(order("ZAD-P20", 6)).rejects.toMatchObject({ code: "OUT_OF_STOCK" });
     expect(await stock()).toBe(5);
   });

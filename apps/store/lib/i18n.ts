@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import { formatMoney, intlLocale, text, type Text } from "@kit/core";
-import { ar } from "@kit/locales/ar";
-import { en, type Messages } from "@kit/locales/en";
+import { messages } from "@kit/locales/index";
 import store from "@/store.config";
 
-const messages: Record<string, Messages> = { ar, en };
 const rtl = new Set(["ar", "he", "fa", "ur"]);
 
 export function direction(locale: string) {

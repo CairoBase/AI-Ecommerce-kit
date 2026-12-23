@@ -1,0 +1,17 @@
+{
+  "name": "create-ai-ecommerce-kit",
+  "version": "0.1.0",
+  "description": "Create a Next.js and PostgreSQL ecommerce store for Saudi Arabia or Egypt: Arabic RTL, VAT, cash on delivery, admin. Built for AI coding agents.",
+  "keywords": ["ecommerce", "create", "starter-kit", "nextjs", "postgresql", "saudi-arabia", "egypt", "arabic", "rtl", "ai-agents", "claude-code", "codex"],
+  "homepage": "https://cairobase.com",
+  "repository": { "type": "git", "url": "git+https://github.com/CairoBase/AI-Ecommerce-kit.git", "directory": "packages/cli" },
+  "bugs": "https://github.com/CairoBase/AI-Ecommerce-kit/issues",
+  "author": "CairoBase (https://cairobase.com)",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "create-ai-ecommerce-kit": "bin/create.js" },
+  "files": ["bin", "src", "template"],
+  "engines": { "node": ">=22" },
+  "scripts": { "prepack": "node src/template.js" },
+  "publishConfig": { "access": "public" }
+}

@@ -8,6 +8,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "dev": "next dev",
+    "dev:local": "tsx scripts/dev-local.ts",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit"
