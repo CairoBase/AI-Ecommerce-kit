@@ -1,0 +1,43 @@
+# AI Ecommerce Kit: open-source Next.js, Node.js and PostgreSQL starter
+
+**English** · [العربية](docs/i18n/README.ar.md) · [Français](docs/i18n/README.fr.md) · [Español](docs/i18n/README.es.md) · [Deutsch](docs/i18n/README.de.md) · [Italiano](docs/i18n/README.it.md) · [Türkçe](docs/i18n/README.tr.md) · [Português (Brasil)](docs/i18n/README.pt-BR.md) · [Русский](docs/i18n/README.ru.md) · [हिन्दी](docs/i18n/README.hi.md) · [Bahasa Indonesia](docs/i18n/README.id.md) · [简体中文](docs/i18n/README.zh-CN.md) · [日本語](docs/i18n/README.ja.md)
+
+An open-source e-commerce starter kit built for AI coding tools. Pick your country, business type, languages, currency, payment and shipping methods, and get a working store containing only those parts.
+
+**Status: planning.** There is no usable code yet. The full plan is in [IDEA.md](IDEA.md) (Arabic).
+
+## Why
+
+People building stores with AI spend tokens regenerating the same cart, orders, inventory, checkout and admin code. AI Ecommerce Kit provides those parts ready-made, so AI is only needed for what makes each store different.
+
+## How it will work
+
+1. A CLI asks what your store needs.
+2. It assembles the project with ordinary code, using no AI tokens.
+3. Your choices are saved in `store.config.ts`, and `AGENTS.md` tells AI tools where everything lives.
+4. You customise from a working store.
+
+## Planned countries and languages
+
+First version: Egypt and Saudi Arabia, in Arabic and English, for fashion and electronics stores.
+
+- **Countries (22):** Egypt, Saudi Arabia, United Arab Emirates, Kuwait, Qatar, Morocco, United States, United Kingdom, Germany, France, Spain, Italy, Türkiye, Canada, Mexico, Brazil, India, Indonesia, China, Japan, Russia, Australia
+- **Languages (13):** English, Arabic, French, Spanish, German, Italian, Turkish, Brazilian Portuguese, Russian, Hindi, Indonesian, Simplified Chinese, Japanese
+
+See the [roadmap](docs/COUNTRIES.md) for currencies, payment methods and order of work.
+
+## Stack
+
+Next.js · Node.js · TypeScript · PostgreSQL
+
+## Contributing
+
+Knowledge of local payment, shipping and tax rules is especially welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+Created by [CairoBase](https://cairobase.com).
+
+## License
+
+[MIT](LICENSE)

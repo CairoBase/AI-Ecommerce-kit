@@ -1,0 +1,43 @@
+# AI Ecommerce Kit
+
+[English](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · **Bahasa Indonesia** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+Starter kit e-commerce open source yang dirancang untuk alat pemrograman AI. Pilih negara, jenis usaha, bahasa, mata uang, metode pembayaran dan pengiriman, lalu dapatkan toko siap jalan yang hanya berisi bagian-bagian itu.
+
+**Status: perencanaan.** Belum ada kode yang bisa digunakan. Rencana lengkapnya ada di [IDEA.md](../../IDEA.md) (bahasa Arab).
+
+## Mengapa
+
+Membangun toko dengan AI menghabiskan token untuk membuat ulang kode yang sama: keranjang, pesanan, stok, checkout, dan admin. AI Ecommerce Kit menyediakan bagian itu dalam keadaan siap pakai, sehingga AI hanya diperlukan untuk hal yang membedakan toko Anda.
+
+## Cara kerjanya nanti
+
+1. CLI menanyakan apa yang dibutuhkan toko Anda.
+2. CLI merakit proyek dengan kode biasa, tanpa memakai token AI.
+3. Pilihan Anda disimpan di `store.config.ts`, dan `AGENTS.md` memberi tahu alat AI letak setiap bagian.
+4. Anda mulai menyesuaikan dari toko yang sudah berjalan.
+
+## Negara dan bahasa yang direncanakan
+
+Versi pertama: Mesir dan Arab Saudi, dalam bahasa Arab dan Inggris, untuk toko fesyen dan elektronik.
+
+- **Negara (22):** Mesir, Arab Saudi, Uni Emirat Arab, Kuwait, Qatar, Maroko, Amerika Serikat, Inggris Raya, Jerman, Prancis, Spanyol, Italia, Turki, Kanada, Meksiko, Brasil, India, Indonesia, Tiongkok, Jepang, Rusia, Australia
+- **Bahasa (13):** Inggris, Arab, Prancis, Spanyol, Jerman, Italia, Turki, Portugis (Brasil), Rusia, Hindi, Indonesia, Tionghoa (Sederhana), Jepang
+
+Lihat [peta jalan](../../docs/COUNTRIES.md) untuk mata uang, metode pembayaran, dan urutan pengerjaan.
+
+## Teknologi
+
+Next.js · Node.js · TypeScript · PostgreSQL
+
+## Berkontribusi
+
+Pengetahuan tentang aturan pembayaran, pengiriman, dan pajak setempat sangat kami harapkan. Lihat [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## Kredit
+
+Dibuat oleh [CairoBase](https://cairobase.com).
+
+## Lisensi
+
+[MIT](../../LICENSE)

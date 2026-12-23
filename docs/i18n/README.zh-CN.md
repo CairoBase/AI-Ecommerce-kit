@@ -1,0 +1,43 @@
+# AI Ecommerce Kit
+
+[English](../../README.md) · [العربية](README.ar.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Türkçe](README.tr.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md) · **简体中文** · [日本語](README.ja.md)
+
+专为 AI 编程工具打造的开源电商入门套件。选择国家、行业、语言、货币、支付和配送方式，即可得到一个只包含这些部分的可运行商店。
+
+**状态：规划中。** 目前还没有可用的代码。完整计划见 [IDEA.md](../../IDEA.md)（阿拉伯语）。
+
+## 为什么
+
+用 AI 搭建商店时，大量 token 被用来反复生成相同的购物车、订单、库存、结账和后台代码。AI Ecommerce Kit 提供这些现成的部分，AI 只需处理让每家商店与众不同的内容。
+
+## 工作方式
+
+1. 命令行工具询问你的商店需要什么。
+2. 它用普通代码组装项目，不消耗任何 AI token。
+3. 你的选择保存在 `store.config.ts` 中，`AGENTS.md` 则告诉 AI 工具各部分的位置。
+4. 你从一个可运行的商店开始定制。
+
+## 计划支持的国家和语言
+
+第一版：埃及和沙特阿拉伯，支持阿拉伯语和英语，面向服装和电子产品商店。
+
+- **国家 (22)：** 埃及、沙特阿拉伯、阿拉伯联合酋长国、科威特、卡塔尔、摩洛哥、美国、英国、德国、法国、西班牙、意大利、土耳其、加拿大、墨西哥、巴西、印度、印度尼西亚、中国、日本、俄罗斯、澳大利亚
+- **语言 (13)：** 英语、阿拉伯语、法语、西班牙语、德语、意大利语、土耳其语、巴西葡萄牙语、俄语、印地语、印度尼西亚语、简体中文、日语
+
+货币、支付方式和开发顺序见[路线图](../../docs/COUNTRIES.md)。
+
+## 技术栈
+
+Next.js · Node.js · TypeScript · PostgreSQL
+
+## 参与贡献
+
+特别欢迎熟悉当地支付、配送和税务规则的贡献者。请参阅 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+
+## 致谢
+
+由 [CairoBase](https://cairobase.com) 创建。
+
+## 许可证
+
+[MIT](../../LICENSE)

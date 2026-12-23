@@ -1,0 +1,32 @@
+# Contributing
+
+Issues and pull requests are welcome in Arabic or English. Code, identifiers and commit messages are in English.
+
+The project is still being planned, so please open an issue before writing a large change.
+
+## What you can add
+
+| Contribution | Planned location | What to provide |
+|---|---|---|
+| Country | `presets/countries/` | Currency, tax, address format, regions, phone format |
+| Business type | `presets/businesses/` | Product attributes and page sections |
+| Language | `locales/` | Translations and text direction |
+| Payment gateway | `packages/payments/` | An adapter for the shared payment interface, with tests |
+| Shipping carrier | `packages/shipping/` | An adapter for the shared shipping interface, with tests |
+
+The planned countries and languages are listed in [docs/COUNTRIES.md](docs/COUNTRIES.md).
+
+## README translations
+
+`README.md` (English) is the source, and translations are in `docs/i18n/`. The translations were drafted with AI, so corrections from native speakers are very welcome.
+
+## Rules
+
+- Adding a country, gateway or carrier must not require changes to the core.
+- Cite an official source and a review date for tax and legal rules.
+- Store money as integers in the currency's smallest unit.
+- Calculate prices and totals on the server.
+- Mark an order paid only after verifying the gateway's webhook signature. Repeated webhooks must have no further effect.
+- Never commit API keys, credentials or real customer data. Use sandbox accounts for testing.
+
+By contributing, you agree that your work is released under the [MIT License](LICENSE).
