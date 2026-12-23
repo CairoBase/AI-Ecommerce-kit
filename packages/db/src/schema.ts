@@ -1,11 +1,13 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { orderStatuses, type Text } from "@kit/core";
 
 // Every money column is an integer in the currency's smallest unit.
 
 export const orderStatus = pgEnum("order_status", orderStatuses);
 export const paymentStatus = pgEnum("payment_status", ["unpaid", "paid"]);
+
+const bytea = customType<{ data: Uint8Array }>({ dataType: () => "bytea" });
 
 export const categories = pgTable("categories", {
   id: uuid().primaryKey().defaultRandom(),
@@ -37,6 +39,8 @@ export const variants = pgTable(
     sku: text().notNull().unique(),
     label: jsonb().$type<Text>().notNull(),
     price: integer().notNull(),
+    /** The price before a sale, or null when not on sale. */
+    compareAtPrice: integer("compare_at_price"),
     stock: integer().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -44,13 +48,24 @@ export const variants = pgTable(
     index("variants_product_idx").on(t.productId),
     check("variants_stock_not_negative", sql`${t.stock} >= 0`),
     check("variants_price_not_negative", sql`${t.price} >= 0`),
+    check("variants_compare_at_above_price", sql`${t.compareAtPrice} > ${t.price}`),
   ],
 );
+
+/** Uploaded product pictures, served from /images/<id>. */
+export const images = pgTable("images", {
+  id: uuid().primaryKey().defaultRandom(),
+  type: text().notNull(),
+  data: bytea().notNull(),
+});
 
 export const customers = pgTable("customers", {
   id: uuid().primaryKey().defaultRandom(),
   phone: text().notNull().unique(),
   name: text().notNull(),
+  // Limits guesses on the order tracking page.
+  lookups: integer().notNull().default(0),
+  lookupsResetAt: timestamp("lookups_reset_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -79,9 +94,24 @@ export const orders = pgTable(
     phone: text().notNull(),
     regionCode: text("region_code").notNull(),
     address: jsonb().$type<Record<string, string>>().notNull(),
+    /** Written by the customer for the courier. */
+    note: text(),
+    trackingNumber: text("tracking_number"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("orders_created_idx").on(t.createdAt)],
+  (t) => [index("orders_created_idx").on(t.createdAt), index("orders_status_idx").on(t.status)],
+);
+
+/** When each order reached each status. */
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    orderId: uuid("order_id").notNull().references(() => orders.id),
+    status: orderStatus().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  // An order never returns to an earlier status.
+  (t) => [primaryKey({ columns: [t.orderId, t.status] })],
 );
 
 export const orderItems = pgTable(

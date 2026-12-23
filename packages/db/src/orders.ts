@@ -1,7 +1,7 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
-import { calculateTotals, nextStatuses, OrderError, restocks, type OrderStatus, type StoreConfig } from "@kit/core";
+import { and, asc, count, desc, eq, gte, ilike, or, sql, sum } from "drizzle-orm";
+import { calculateTotals, latinDigits, nextStatuses, OrderError, restocks, type OrderStatus, type StoreConfig } from "@kit/core";
 import type { Db } from "./client";
-import { customers, orderItems, orders, products, variants } from "./schema";
+import { customers, orderEvents, orderItems, orders, products, variants } from "./schema";
 
 export type Order = typeof orders.$inferSelect;
 export type OrderItem = typeof orderItems.$inferSelect;
@@ -13,6 +13,7 @@ export interface PlaceOrderInput {
   phone: string;
   regionCode: string;
   address: Record<string, string>;
+  note?: string | null;
   paymentProvider: string;
   /** The total the customer saw. The order is refused if it no longer matches. */
   expectedTotal: number;
@@ -94,11 +95,13 @@ function createOrder(db: Db, store: StoreConfig, input: PlaceOrderInput) {
         phone: input.phone,
         regionCode: input.regionCode,
         address: input.address,
+        note: input.note,
       })
       .onConflictDoNothing({ target: orders.checkoutKey })
       .returning();
     if (!order) throw new DuplicateCheckout();
     await tx.insert(orderItems).values(lines.map((l) => ({ ...l, orderId: order.id })));
+    await tx.insert(orderEvents).values({ orderId: order.id, status: order.status });
     return order;
   });
 }
@@ -107,14 +110,76 @@ export async function getOrder(db: Db, id: string) {
   const [order] = await db.select().from(orders).where(eq(orders.id, id));
   if (!order) return null;
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, id)).orderBy(orderItems.sku);
-  return { ...order, items };
+  const events = await db.select().from(orderEvents).where(eq(orderEvents.orderId, id)).orderBy(asc(orderEvents.createdAt));
+  return { ...order, items, events };
 }
 
-export function listOrders(db: Db, limit = 100) {
-  return db.select().from(orders).orderBy(desc(orders.number)).limit(limit);
+const LOOKUPS_PER_HOUR = 10;
+
+/**
+ * Finds an order for the tracking page. Order numbers are easy to guess, so each
+ * phone number gets a few tries an hour. Returns null when the limit is reached.
+ */
+export async function findOrder(db: Db, number: number, phone: string): Promise<Order | null> {
+  const expired = sql`${customers.lookupsResetAt} <= now()`;
+  const [customer] = await db
+    .update(customers)
+    .set({
+      lookups: sql`case when ${expired} then 1 else ${customers.lookups} + 1 end`,
+      lookupsResetAt: sql`case when ${expired} then now() + interval '1 hour' else ${customers.lookupsResetAt} end`,
+    })
+    .where(eq(customers.phone, phone))
+    .returning();
+  if (!customer || customer.lookups > LOOKUPS_PER_HOUR) return null;
+  const [order] = await db.select().from(orders).where(and(eq(orders.number, number), eq(orders.phone, phone)));
+  return order ?? null;
 }
 
-export function changeOrderStatus(db: Db, store: StoreConfig, id: string, to: OrderStatus) {
+/** One page of orders, newest first. Searches the order number, phone and customer name. */
+export async function listOrders(
+  db: Db,
+  filter: { status?: OrderStatus; search?: string; limit?: number; offset?: number } = {},
+) {
+  const term = latinDigits(filter.search ?? "").trim();
+  // Phones are stored internationally, so "055..." has to match "+96655...".
+  const digits = term.replace(/[\s()+-]/g, "").replace(/^0+/, "");
+  const isNumber = /^\d+$/.test(digits);
+  const where = and(
+    filter.status ? eq(orders.status, filter.status) : undefined,
+    term
+      ? or(
+          ilike(orders.customerName, `%${term.replace(/[\\%_]/g, "\\$&")}%`),
+          isNumber ? sql`${orders.number}::text = ${digits}` : undefined,
+          isNumber && digits.length >= 4 ? ilike(orders.phone, `%${digits}%`) : undefined,
+        )
+      : undefined,
+  );
+  const rows = await db.select().from(orders).where(where).orderBy(desc(orders.number)).limit(filter.limit ?? 100).offset(filter.offset ?? 0);
+  const [counted] = await db.select({ total: count() }).from(orders).where(where);
+  return { orders: rows, total: counted!.total };
+}
+
+/** Numbers for the top of the admin: orders in each status, and the value delivered in the last 30 days. */
+export async function orderSummary(db: Db) {
+  const counts = await db.select({ status: orders.status, total: count() }).from(orders).groupBy(orders.status);
+  const [delivered] = await db
+    .select({ total: sum(orders.total) })
+    .from(orders)
+    .innerJoin(orderEvents, eq(orderEvents.orderId, orders.id))
+    .where(and(eq(orderEvents.status, "delivered"), sql`${orderEvents.createdAt} >= now() - interval '30 days'`));
+  return {
+    byStatus: Object.fromEntries(counts.map((c) => [c.status, c.total])) as Partial<Record<OrderStatus, number>>,
+    deliveredLast30Days: Number(delivered?.total ?? 0),
+  };
+}
+
+export function changeOrderStatus(
+  db: Db,
+  store: StoreConfig,
+  id: string,
+  to: OrderStatus,
+  details: { trackingNumber?: string } = {},
+) {
   return db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.id, id)).for("update");
     if (!order) throw new OrderError("NOT_FOUND");
@@ -133,9 +198,14 @@ export function changeOrderStatus(db: Db, store: StoreConfig, id: string, to: Or
     const paid = to === "delivered" && provider?.settlesOn === "delivery";
     const [updated] = await tx
       .update(orders)
-      .set({ status: to, ...(paid ? { paymentStatus: "paid" as const } : {}) })
+      .set({
+        status: to,
+        ...(paid ? { paymentStatus: "paid" as const } : {}),
+        ...(details.trackingNumber ? { trackingNumber: details.trackingNumber } : {}),
+      })
       .where(eq(orders.id, id))
       .returning();
+    await tx.insert(orderEvents).values({ orderId: id, status: to });
     return updated!;
   });
 }

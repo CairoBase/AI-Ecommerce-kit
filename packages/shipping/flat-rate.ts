@@ -11,6 +11,7 @@ export function flatRate(options: {
   return {
     id: "flat-rate",
     name: { ar: "توصيل عادي", en: "Standard delivery" },
+    freeFrom: options.freeFrom,
     quote({ regionCode, subtotal }) {
       const price = options.regions?.[regionCode];
       if (price === null) return null;

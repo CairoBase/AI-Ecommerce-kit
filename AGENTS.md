@@ -15,6 +15,8 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 | Tables and queries | `packages/db/src/` |
 | Pages | `apps/store/app/[locale]/` |
 | Form handlers | `apps/store/lib/actions.ts`, `apps/store/lib/admin-actions.ts` |
+| Uploaded pictures | `apps/store/lib/upload.ts`, `apps/store/app/images/` |
+| Search engine data | `apps/store/lib/site.ts`, `apps/store/app/sitemap.ts`, `apps/store/app/robots.ts` |
 | Styles | `apps/store/app/globals.css` |
 
 ## Commands

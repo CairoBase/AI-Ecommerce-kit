@@ -7,10 +7,12 @@ import type { FormState } from "@/lib/actions";
 export function ActionForm(props: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submit: string;
-  success?: string;
+  success?: ReactNode;
   disabled?: boolean;
   className?: string;
   buttonClass?: string;
+  /** Asks this question before sending, for steps that cannot be undone. */
+  confirm?: string;
   children?: ReactNode;
 }) {
   const [state, run, pending] = useActionState(props.action, {});
@@ -19,6 +21,7 @@ export function ActionForm(props: {
       className={props.className}
       onSubmit={(event) => {
         event.preventDefault();
+        if (props.confirm && !window.confirm(props.confirm)) return;
         const form = new FormData(event.currentTarget);
         startTransition(() => run(form));
       }}

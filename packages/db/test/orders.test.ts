@@ -5,7 +5,10 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { defineStore, type CountryPreset, type StoreConfig } from "@kit/core";
-import { changeOrderStatus, connect, getOrder, listProducts, placeOrder, schema, seedDemo, updateVariant, type Db } from "@kit/db";
+import {
+  changeOrderStatus, connect, createProduct, deleteCategory, findOrder, getImage, getOrder, getProduct, listCategories, listOrders,
+  listProducts, orderSummary, placeOrder, schema, seedDemo, updateProduct, updateVariant, type Db,
+} from "@kit/db";
 import { migrationsFolder, runMigrations } from "@kit/db/migrate";
 import { cod } from "@kit/payments/cod";
 import { electronics } from "@kit/presets/businesses/electronics";
@@ -143,16 +146,92 @@ describe("changeOrderStatus", () => {
   });
 });
 
+describe("finding orders", () => {
+  it("keeps the history and tracking number", async () => {
+    const { id } = await order("ZAD-P20", 1);
+    await changeOrderStatus(db, store, id, "confirmed");
+    await changeOrderStatus(db, store, id, "shipped", { trackingNumber: "TR1" });
+    const saved = (await getOrder(db, id))!;
+    expect(saved.trackingNumber).toBe("TR1");
+    expect(saved.events.map((e) => e.status)).toEqual(["pending", "confirmed", "shipped"]);
+  });
+  it("lets the admin search by number, local phone or name, and filter by status", async () => {
+    const { number } = await order("ZAD-P20", 1, { phone: "+966511112222", customerName: "Mona 100%" });
+    const find = async (filter: Parameters<typeof listOrders>[1]) => (await listOrders(db, filter)).orders.map((o) => o.number);
+    for (const search of [String(number), "0511112222", "٠٥١١١١٢٢٢٢", "mona", "100%"]) expect(await find({ search })).toEqual([number]);
+    expect(await find({ search: "0511112222", status: "shipped" })).toEqual([]);
+    expect(await find({ search: "99999999999999999999" })).toEqual([]);
+  });
+  it("counts orders and delivered sales", async () => {
+    const before = await orderSummary(db);
+    const { id, total } = await order("ZAD-P20", 1);
+    for (const status of ["confirmed", "shipped", "delivered"] as const) await changeOrderStatus(db, store, id, status);
+    const after = await orderSummary(db);
+    expect(after.deliveredLast30Days - before.deliveredLast30Days).toBe(total);
+    expect(after.byStatus.delivered).toBe((before.byStatus.delivered ?? 0) + 1);
+  });
+  it("shows an order only with its phone number, and limits guesses", async () => {
+    const phone = "+966533334444";
+    const { id, number } = await order("ZAD-P20", 1, { phone });
+    expect((await findOrder(db, number, phone))?.id).toBe(id);
+    expect(await findOrder(db, number, "+966500000000")).toBeNull();
+    for (let i = 0; i < 10; i++) expect(await findOrder(db, 1, phone)).toBeNull();
+    expect(await findOrder(db, number, phone)).toBeNull();
+  });
+});
+
 describe("catalog", () => {
+  const slugs = async (filter: Parameters<typeof listProducts>[1]) => (await listProducts(db, filter)).products.map((p) => p.slug);
+
   it("filters by category and searches in both languages", async () => {
-    expect(await listProducts(db, { category: "audio" })).toHaveLength(2);
-    expect(await listProducts(db, { search: "ميقات" })).toHaveLength(1);
-    expect(await listProducts(db, { search: "miqat" })).toHaveLength(1);
-    expect(await listProducts(db, { search: "%" })).toHaveLength(0);
+    expect(await slugs({ category: "audio" })).toHaveLength(2);
+    expect(await slugs({ search: "ميقات" })).toHaveLength(1);
+    expect(await slugs({ search: "miqat" })).toHaveLength(1);
+    expect(await slugs({ search: "ZAD-P20" })).toHaveLength(1);
+    expect(await slugs({ search: "%" })).toHaveLength(0);
+    // Field names are not product text.
+    expect(await slugs({ search: "warrantyMonths" })).toHaveLength(0);
+  });
+  it("ignores Arabic spelling differences and needs every word", async () => {
+    expect(await slugs({ search: "سَاعه" })).toEqual(await slugs({ search: "ساعة" }));
+    expect(await slugs({ search: "ساعه" })).toContain("miqat-watch");
+    expect(await slugs({ search: "x2 nura" })).toEqual(["nura-x2-phone"]);
+    expect(await slugs({ search: "nura miqat" })).toEqual([]);
+  });
+  it("sorts by price and pages without repeating or losing products", async () => {
+    const all = await listProducts(db, { sort: "price-asc" });
+    const prices = all.products.map((p) => p.variants[0]!.price);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
+    expect(await slugs({ sort: "price-desc", limit: 1 })).toEqual([all.products.at(-1)!.slug]);
+    const pages = [...(await slugs({ limit: 5 })), ...(await slugs({ limit: 5, offset: 5 }))];
+    expect(new Set(pages).size).toBe(all.total);
+  });
+  it("filters by stock", async () => {
+    await setStock("ZAD-P20", 0);
+    const powerbank = (await slugs({ search: "ZAD-P20" }))[0];
+    expect(await slugs({ inStock: true })).not.toContain(powerbank);
+    expect(await slugs({ lowStock: true })).toContain(powerbank);
+  });
+  it("saves an uploaded picture and removes it when replaced", async () => {
+    const [category] = await listCategories(db);
+    const input = { slug: "pictured", categoryId: category!.id, name: { en: "P" }, description: { en: "P" }, attributes: {}, imageUrl: null, active: false };
+    const picture = { type: "image/png", data: Buffer.from([1, 2, 255]) };
+    const { id, imageUrl } = await createProduct(db, input, { sku: "PIC", label: { en: "P" }, price: 100, compareAtPrice: null, stock: 0 }, picture);
+    const imageId = imageUrl!.replace("/images/", "");
+    expect([...(await getImage(db, imageId))!.data]).toEqual([1, 2, 255]);
+    await updateProduct(db, id, { ...input, imageUrl });
+    expect(await getImage(db, imageId)).not.toBeNull();
+    await updateProduct(db, id, input, picture);
+    expect(await getImage(db, imageId)).toBeNull();
+    expect((await getProduct(db, { id }))!.imageUrl).toMatch(/^\/images\//);
+  });
+  it("keeps categories that have products", async () => {
+    const [category] = await listCategories(db);
+    await expect(deleteCategory(db, category!.id)).rejects.toThrow();
   });
   it("adjusts stock by difference and never below zero", async () => {
     const v = await bySku("ZAD-P20");
-    const base = { sku: v.sku, label: v.label, price: v.price };
+    const base = { sku: v.sku, label: v.label, price: v.price, compareAtPrice: null };
     expect(await updateVariant(db, v.id, { ...base, stockChange: 3 })).toBe(true);
     expect(await stock()).toBe(8);
     expect(await updateVariant(db, v.id, { ...base, stockChange: -9 })).toBe(false);

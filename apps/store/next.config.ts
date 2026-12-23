@@ -4,6 +4,8 @@ import store from "./store.config";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Room for a 4 MB product picture and the rest of its form.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   transpilePackages: ["@kit/core", "@kit/db", "@kit/locales", "@kit/payments", "@kit/presets", "@kit/shipping"],
   turbopack: { root: path.join(import.meta.dirname, "../..") },
   async redirects() {

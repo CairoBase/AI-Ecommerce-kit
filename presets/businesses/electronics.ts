@@ -55,7 +55,7 @@ export const electronics: BusinessPreset = {
         },
         imageUrl: "/products/tablet.svg",
         attributes: { brand: "Nura", model: "T11", warrantyMonths: "24", keySpec: "11″ · 2K", battery: "8000 mAh", connectivity: "Wi-Fi 6" },
-        variants: [{ sku: "NUR-T11", label: std, price: 1099, stock: 9 }],
+        variants: [{ sku: "NUR-T11", label: std, price: 1099, compareAtPrice: 1299, stock: 9 }],
       },
       {
         slug: "safa-book-14",
@@ -109,7 +109,7 @@ export const electronics: BusinessPreset = {
         },
         imageUrl: "/products/speaker.svg",
         attributes: { brand: "Rannan", model: "S1", warrantyMonths: "12", keySpec: "20 W · IP67", battery: "16 h", connectivity: "Bluetooth 5.4" },
-        variants: [{ sku: "RAN-S1", label: std, price: 229, stock: 25 }],
+        variants: [{ sku: "RAN-S1", label: std, price: 229, compareAtPrice: 299, stock: 25 }],
       },
       {
         slug: "miqat-watch",

@@ -33,6 +33,8 @@ export function OrderDetails({ order, locale }: { order: NonNullable<Awaited<Ret
                 <div key={f.key}><dt>{t(f.label)}</dt><dd><bdi>{order.address[f.key]}</bdi></dd></div>
               ),
           )}
+          {order.note && <div><dt>{m.noteForCourier}</dt><dd>{order.note}</dd></div>}
+          {order.trackingNumber && <div><dt>{m.trackingNumber}</dt><dd><bdi dir="ltr">{order.trackingNumber}</bdi></dd></div>}
         </dl>
       </div>
       <aside className="summary">

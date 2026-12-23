@@ -1,10 +1,29 @@
 import { toMajor } from "@kit/core";
-import type { Product, Variant } from "@kit/db";
+import type { CategoryInput, Product, Variant } from "@kit/db";
 import { direction, fill, i18n } from "@/lib/i18n";
 import store from "@/store.config";
 
 function languageName(code: string, locale: string) {
   return new Intl.DisplayNames([locale], { type: "language" }).of(code);
+}
+
+export function CategoryFields({ locale, category }: { locale: string; category?: CategoryInput }) {
+  const { m } = i18n(locale);
+  return (
+    <div className="fields">
+      {store.locales.map((l) => (
+        <label key={l}>
+          {m.admin.name} ({languageName(l, locale)})
+          <input name={`name.${l}`} dir={direction(l)} required maxLength={100} defaultValue={category?.name[l]} />
+        </label>
+      ))}
+      <label>
+        {m.admin.slug}
+        <input name="slug" dir="ltr" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={100} defaultValue={category?.slug} />
+        <small>{m.admin.slugHint}</small>
+      </label>
+    </div>
+  );
 }
 
 export function ProductFields({ locale, categories, product }: {
@@ -41,8 +60,14 @@ export function ProductFields({ locale, categories, product }: {
         </label>
         <label>
           {m.admin.image}
-          <input name="imageUrl" dir="ltr" defaultValue={product?.imageUrl ?? ""} />
+          {/* The keys show the new link, and forget the chosen file, after an upload is saved. */}
+          <input key={product?.imageUrl} name="imageUrl" dir="ltr" defaultValue={product?.imageUrl ?? ""} />
           <small>{m.admin.imageHint}</small>
+        </label>
+        <label>
+          {m.admin.upload}
+          <input key={product?.imageUrl} type="file" name="upload" accept="image/jpeg,image/png,image/webp" />
+          <small>{m.admin.uploadHint}</small>
         </label>
         {store.business.attributes.map((a) => (
           <label key={a.key}>
@@ -80,6 +105,16 @@ export function VariantFields({ locale, variant }: { locale: string; variant?: V
         {m.admin.price}
         <input name="price" dir="ltr" inputMode="decimal" required defaultValue={variant && toMajor(variant.price, currency)} />
         <small>{fill(m.admin.priceHint, { tax: taxName, currency: currency.code })}</small>
+      </label>
+      <label>
+        {m.admin.comparePrice} ({m.optional})
+        <input
+          name="compareAtPrice"
+          dir="ltr"
+          inputMode="decimal"
+          defaultValue={variant?.compareAtPrice ? toMajor(variant.compareAtPrice, currency) : undefined}
+        />
+        <small>{m.admin.comparePriceHint}</small>
       </label>
       <label>
         {m.admin.stock}

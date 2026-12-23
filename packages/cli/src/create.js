@@ -91,8 +91,8 @@ Open http://localhost:3000. The admin is at http://localhost:3000/admin, and its
 ## Before launch
 
 - Replace the example fees and shipping prices in \`apps/store/store.config.ts\`, and set \`demo\` to \`false\`.
-- Replace the demo products in the admin.
-- Set \`DATABASE_URL\`, \`ADMIN_PASSWORD\` and \`SESSION_SECRET\` on your server, then run \`npm run db:migrate\`, \`npm run build\` and \`npm start\`. Serve the store over HTTPS.
+- Replace the demo products and categories in the admin. Uploaded pictures are kept in the database.
+- Set \`DATABASE_URL\`, \`ADMIN_PASSWORD\`, \`SESSION_SECRET\` and \`SITE_URL\` (the public address) on your server, then run \`npm run db:migrate\`, \`npm run build\` and \`npm start\`. Serve the store over HTTPS.
 - Have an accountant check the tax rate for your products. Tax invoices are not included.
 
 [AGENTS.md](AGENTS.md) maps the code for developers and AI tools.

@@ -7,7 +7,12 @@ import { i18n } from "@/lib/i18n";
 import store from "@/store.config";
 import { TotalsList } from "./totals";
 
-export function CheckoutForm(props: { locale: string; checkoutKey: string; subtotal: number }) {
+export function CheckoutForm(props: {
+  locale: string;
+  checkoutKey: string;
+  subtotal: number;
+  lines: { id: string; name: string; label: string; quantity: number; total: number }[];
+}) {
   const { m, t, money } = i18n(props.locale);
   const { country, payments, shipping } = store;
   // Kept for the life of the form, so a second click cannot create a second order.
@@ -105,6 +110,10 @@ export function CheckoutForm(props: { locale: string; checkoutKey: string; subto
               </label>
             );
           })}
+          <label>
+            {m.noteForCourier} ({m.optional})
+            <textarea name="note" rows={2} maxLength={300} />
+          </label>
         </fieldset>
         <fieldset>
           <legend>{m.payment}</legend>
@@ -128,6 +137,14 @@ export function CheckoutForm(props: { locale: string; checkoutKey: string; subto
       </div>
       <aside className="summary">
         <h2>{m.orderSummary}</h2>
+        <ul className="mini-lines">
+          {props.lines.map((l) => (
+            <li key={l.id}>
+              <span>{l.name}<small>{l.label} · <bdi>× {l.quantity}</bdi></small></span>
+              <span className="price">{money(l.total)}</span>
+            </li>
+          ))}
+        </ul>
         {totals ? <TotalsList totals={totals} locale={props.locale} /> : <p>{m.shippingLater}</p>}
         <button className="button" disabled={pending || !totals || tooLarge(payment)}>
           {pending ? m.placingOrder : m.placeOrder}

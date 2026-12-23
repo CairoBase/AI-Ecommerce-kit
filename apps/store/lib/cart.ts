@@ -13,7 +13,10 @@ export async function readCart(): Promise<CartItem[]> {
   const raw = (await cookies()).get("cart")?.value;
   if (!raw) return [];
   try {
-    return schema.parse(JSON.parse(raw));
+    return schema.parse(raw.split("_").map((item) => {
+      const [variantId, quantity] = item.split(".");
+      return { variantId, quantity: Number(quantity) };
+    }));
   } catch {
     return [];
   }
@@ -22,12 +25,14 @@ export async function readCart(): Promise<CartItem[]> {
 export async function writeCart(items: CartItem[]) {
   const jar = await cookies();
   if (items.length === 0) jar.delete("cart");
-  else
-    jar.set("cart", JSON.stringify(items), {
+  else {
+    // Kept short: browsers drop cookies over 4 KB, and a full cart must fit.
+    jar.set("cart", items.map((i) => `${i.variantId}.${i.quantity}`).join("_"), {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       maxAge: 60 * 60 * 24 * 30,
       path: "/",
     });
+  }
 }

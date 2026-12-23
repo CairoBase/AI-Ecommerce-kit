@@ -4,12 +4,22 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { latinDigits, OrderError, orderStatuses, toMinor, validateFields, type Field, type Text } from "@kit/core";
-import { addVariant, changeOrderStatus, createProduct, updateProduct, updateVariant } from "@kit/db";
+import {
+  addVariant,
+  changeOrderStatus,
+  createCategory,
+  createProduct,
+  deleteCategory,
+  updateCategory,
+  updateProduct,
+  updateVariant,
+} from "@kit/db";
 import store from "@/store.config";
 import type { FormState } from "./actions";
 import { requireAdmin, signIn, signOut } from "./auth";
 import { db } from "./db";
 import { fill, i18n } from "./i18n";
+import { readImage } from "./upload";
 
 // Actions can be called directly over HTTP, so each one checks the session itself.
 
@@ -28,7 +38,9 @@ export async function moveOrder(locale: string, id: string, _: FormState, form: 
   const { m, locale: known } = i18n(locale);
   await requireAdmin(known);
   try {
-    await changeOrderStatus(db(), store, z.uuid().parse(id), z.enum(orderStatuses).parse(form.get("to")));
+    await changeOrderStatus(db(), store, z.uuid().parse(id), z.enum(orderStatuses).parse(form.get("to")), {
+      trackingNumber: String(form.get("trackingNumber") ?? "").trim().slice(0, 100),
+    });
   } catch (error) {
     if (error instanceof OrderError) return { error: m.errors[error.code] };
     throw error;
@@ -37,10 +49,13 @@ export async function moveOrder(locale: string, id: string, _: FormState, form: 
   return { ok: true };
 }
 
-function isDuplicate(error: unknown): boolean {
+/** Looks for a PostgreSQL error code, which the query library wraps in its own error. */
+function hasCode(error: unknown, expected: string): boolean {
   const { code, cause } = (error ?? {}) as { code?: string; cause?: unknown };
-  return code === "23505" || (cause !== undefined && isDuplicate(cause));
+  return code === expected || (cause !== undefined && hasCode(cause, expected));
 }
+const isDuplicate = (error: unknown) => hasCode(error, "23505");
+const isInUse = (error: unknown) => hasCode(error, "23503");
 
 /** Collects form problems by label, so the message can name them. */
 function reader(form: FormData, locale: string) {
@@ -80,6 +95,7 @@ const price = (value: string) => {
   const amount = toMinor(value, store.country.currency);
   return amount !== null && amount <= 100_000_000 ? amount : null;
 };
+const isSlug = (value: string) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) && value.length <= 100;
 const isSku = (value: string) => /^[A-Za-z0-9._-]{1,64}$/.test(value);
 
 function readProduct(read: ReturnType<typeof reader>, form: FormData, locale: string) {
@@ -87,7 +103,7 @@ function readProduct(read: ReturnType<typeof reader>, form: FormData, locale: st
   return {
     name: read.text("name", m.admin.name, 200),
     description: read.text("description", m.admin.description, 5000),
-    slug: read.require("slug", m.admin.slug, (v) => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 100),
+    slug: read.require("slug", m.admin.slug, isSlug),
     categoryId: read.require("categoryId", m.admin.category, (v) => z.uuid().safeParse(v).success),
     imageUrl: read.require("imageUrl", m.admin.image, (v) => v === "" || /^(https:\/\/|\/(?!\/))\S+$/.test(v)) || null,
     attributes: read.fields(
@@ -103,10 +119,14 @@ function withoutPrefix(values: Record<string, string>) {
 
 function readVariant(read: ReturnType<typeof reader>, locale: string) {
   const { m } = i18n(locale);
+  const current = read.number("price", m.admin.price, price);
+  const before = read.get("compareAtPrice") === "" ? null : read.number("compareAtPrice", m.admin.comparePrice, price);
+  if (before !== null && before > 0 && before <= current) read.problems.push(m.admin.comparePrice);
   return {
     label: read.text("label", m.admin.label, 100),
     sku: read.require("sku", "SKU", isSku),
-    price: read.number("price", m.admin.price, price),
+    price: current,
+    compareAtPrice: before,
     stock: read.number("stock", m.admin.stock, wholeNumber),
   };
 }
@@ -119,17 +139,50 @@ export async function saveProduct(locale: string, id: string | null, _: FormStat
   const product = readProduct(read, form, known);
   const input = { ...product, attributes: withoutPrefix(product.attributes) };
   const variant = id === null ? readVariant(read, known) : null;
+  const image = await readImage(form.get("upload"));
+  if (image === null) read.problems.push(m.admin.upload);
   if (read.problems.length > 0) return read.error();
   let created: string | null = null;
   try {
-    if (id !== null) await updateProduct(db(), z.uuid().parse(id), input);
-    else created = (await createProduct(db(), input, variant!)).id;
+    if (id !== null) await updateProduct(db(), z.uuid().parse(id), input, image ?? undefined);
+    else created = (await createProduct(db(), input, variant!, image ?? undefined)).id;
   } catch (error) {
     if (isDuplicate(error)) return { error: m.admin.duplicate };
     throw error;
   }
   revalidatePath("/", "layout");
   if (created) redirect(`/${known}/admin/products/${created}`);
+  return { ok: true };
+}
+
+/** Pass a null id to add a category. */
+export async function saveCategory(locale: string, id: string | null, _: FormState, form: FormData): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const read = reader(form, known);
+  const input = { name: read.text("name", m.admin.name, 100), slug: read.require("slug", m.admin.slug, isSlug) };
+  if (read.problems.length > 0) return read.error();
+  try {
+    if (id === null) await createCategory(db(), input);
+    else await updateCategory(db(), z.uuid().parse(id), input);
+  } catch (error) {
+    if (isDuplicate(error)) return { error: m.admin.duplicate };
+    throw error;
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeCategory(locale: string, id: string): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  try {
+    await deleteCategory(db(), z.uuid().parse(id));
+  } catch (error) {
+    if (isInUse(error)) return { error: m.admin.categoryInUse };
+    throw error;
+  }
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 

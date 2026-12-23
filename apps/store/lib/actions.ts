@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_CART_LINES, MAX_QUANTITY, OrderError, validateFields, latinDigits } from "@kit/core";
-import { getCartLines, placeOrder } from "@kit/db";
+import { findOrder, getCartLines, placeOrder } from "@kit/db";
 import store from "@/store.config";
 import { readCart, writeCart } from "./cart";
 import { db } from "./db";
@@ -67,6 +67,7 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
       phone,
       regionCode: String(input.region),
       address: Object.fromEntries(Object.entries(address.values).map(([k, v]) => [k.slice("address.".length), v])),
+      note: String(input.note ?? "").trim().slice(0, 300) || null,
       paymentProvider: String(input.payment),
       expectedTotal: z.coerce.number().int().parse(input.expectedTotal),
     });
@@ -78,4 +79,13 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
   }
   await writeCart([]);
   redirect(`/${locale}/order/${orderId}`);
+}
+
+export async function trackOrder(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  const number = latinDigits(String(form.get("number") ?? "")).trim();
+  const phone = store.country.phone.normalize(String(form.get("phone") ?? ""));
+  const order = phone && /^\d{1,9}$/.test(number) ? await findOrder(db(), Number(number), phone) : null;
+  if (!order) return { error: m.orderNotFound };
+  redirect(`/${known}/order/${order.id}`);
 }

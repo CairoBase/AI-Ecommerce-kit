@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MAX_QUANTITY } from "@kit/core";
 import { getCartLines } from "@kit/db";
+import { FreeShipping } from "@/components/free-shipping";
 import { QuantityForm } from "@/components/quantity-form";
 import { setQuantity } from "@/lib/actions";
 import { readCart } from "@/lib/cart";
@@ -52,6 +53,7 @@ export default async function CartPage({ params }: PageProps<"/[locale]/cart">) 
             ))}
           </ul>
           <aside className="summary">
+            <FreeShipping subtotal={subtotal} locale={locale} />
             <dl className="totals">
               <dt className="total">{m.subtotal}</dt>
               <dd className="total">{money(subtotal)}</dd>

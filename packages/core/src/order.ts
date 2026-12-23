@@ -21,6 +21,8 @@ export function restocks(status: OrderStatus): boolean {
 }
 
 export const MAX_QUANTITY = 10;
+/** Stock at or below this counts as low. */
+export const LOW_STOCK = 5;
 export const MAX_CART_LINES = 50;
 
 export type OrderErrorCode =

@@ -2,15 +2,20 @@ import Link from "next/link";
 import type { ProductWithVariants } from "@kit/db";
 import { i18n } from "@/lib/i18n";
 import store from "@/store.config";
+import { discountPercent, Price } from "./price";
 
 export function ProductCard({ product, locale }: { product: ProductWithVariants; locale: string }) {
-  const { m, t, money } = i18n(locale);
-  const prices = product.variants.map((v) => v.price);
-  const lowest = Math.min(...prices);
+  const { m, t } = i18n(locale);
+  // Variants arrive cheapest first.
+  const [cheapest] = product.variants;
   const inStock = product.variants.some((v) => v.stock > 0);
+  const discount = cheapest ? discountPercent(cheapest) : 0;
   return (
-    <Link href={`/${locale}/product/${product.slug}`} className="card">
-      <span className="tile">{product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" />}</span>
+    <Link href={`/${locale}/product/${product.slug}`} className={inStock ? "card" : "card sold-out"}>
+      <span className="tile">
+        {product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" />}
+        {!inStock ? <span className="badge">{m.outOfStock}</span> : discount > 0 && <span className="badge sale"><bdi>−{discount}%</bdi></span>}
+      </span>
       <b>{t(product.name)}</b>
       <span className="muted spec">
         {store.business.cardAttributes
@@ -20,11 +25,7 @@ export function ProductCard({ product, locale }: { product: ProductWithVariants;
             <bdi key={value}>{value}</bdi>
           ))}
       </span>
-      <span className="price">
-        {Math.max(...prices) > lowest && <small>{m.from} </small>}
-        {money(lowest)}
-      </span>
-      {!inStock && <span className="error">{m.outOfStock}</span>}
+      {cheapest && <Price value={cheapest} locale={locale} from={product.variants.some((v) => v.price > cheapest.price)} />}
     </Link>
   );
 }

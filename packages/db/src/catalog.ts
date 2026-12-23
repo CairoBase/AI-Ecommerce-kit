@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm";
-import type { Text } from "@kit/core";
+import { and, asc, count, desc, eq, inArray, lte, ne, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { LOW_STOCK, normalizeSearch, searchFrom, searchTo, type Text } from "@kit/core";
 import type { Db } from "./client";
-import { categories, products, variants } from "./schema";
+import { categories, images, products, variants } from "./schema";
 
 export type Product = typeof products.$inferSelect;
 export type Variant = typeof variants.$inferSelect;
@@ -21,26 +21,83 @@ export function listCategories(db: Db) {
   return db.select().from(categories).orderBy(asc(categories.slug));
 }
 
-export async function listProducts(
-  db: Db,
-  filter: { category?: string; search?: string; includeInactive?: boolean } = {},
-) {
-  const term = filter.search?.trim().replace(/[\\%_]/g, "\\$&");
+export interface CategoryInput {
+  slug: string;
+  name: Text;
+}
+
+export async function createCategory(db: Db, input: CategoryInput) {
+  await db.insert(categories).values(input);
+}
+
+export async function updateCategory(db: Db, id: string, input: CategoryInput) {
+  await db.update(categories).set(input).where(eq(categories.id, id));
+}
+
+/** Fails with a foreign key error while products still use the category. */
+export async function deleteCategory(db: Db, id: string) {
+  await db.delete(categories).where(eq(categories.id, id));
+}
+
+export const productSorts = ["newest", "price-asc", "price-desc"] as const;
+export type ProductSort = (typeof productSorts)[number];
+
+export interface ProductFilter {
+  category?: string;
+  search?: string;
+  inStock?: boolean;
+  lowStock?: boolean;
+  includeInactive?: boolean;
+  /** Leaves this product out, for "you may also like". */
+  excludeId?: string;
+  sort?: ProductSort;
+  limit?: number;
+  offset?: number;
+}
+
+const values = (column: AnyColumn) => sql`(select string_agg(value, ' ') from jsonb_each_text(${column}))`;
+const searchText = sql`translate(lower(concat_ws(' ', ${values(products.name)}, ${values(products.attributes)}, ${values(categories.name)},
+  (select string_agg(${variants.sku}, ' ') from ${variants} where ${variants.productId} = ${products.id}))), ${searchFrom}, ${searchTo})`;
+const lowestPrice = sql`(select min(${variants.price}) from ${variants} where ${variants.productId} = ${products.id})`;
+const hasVariant = (condition: SQL) =>
+  sql`exists (select 1 from ${variants} where ${variants.productId} = ${products.id} and ${condition})`;
+
+/** One page of products, and how many match in total. Every word of the search must match. */
+export async function listProducts(db: Db, filter: ProductFilter = {}) {
+  const words = normalizeSearch(filter.search ?? "").split(/\s+/).filter(Boolean).slice(0, 8);
+  const where = and(
+    filter.includeInactive ? undefined : eq(products.active, true),
+    filter.category ? eq(categories.slug, filter.category) : undefined,
+    filter.excludeId ? ne(products.id, filter.excludeId) : undefined,
+    filter.inStock ? hasVariant(sql`${variants.stock} > 0`) : undefined,
+    filter.lowStock ? hasVariant(sql`${variants.stock} <= ${LOW_STOCK}`) : undefined,
+    ...words.map((word) => sql`${searchText} like ${`%${word.replace(/[\\%_]/g, "\\$&")}%`}`),
+  );
+  const order = { newest: desc(products.createdAt), "price-asc": sql`${lowestPrice} asc`, "price-desc": sql`${lowestPrice} desc` };
   const rows = await db
     .select({ product: products })
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
-    .where(
-      and(
-        filter.includeInactive ? undefined : eq(products.active, true),
-        filter.category ? eq(categories.slug, filter.category) : undefined,
-        term
-          ? or(ilike(sql`${products.name}::text`, `%${term}%`), ilike(sql`${products.attributes}::text`, `%${term}%`))
-          : undefined,
-      ),
-    )
-    .orderBy(desc(products.createdAt), asc(products.slug));
-  return withVariants(db, rows.map((r) => r.product));
+    .where(where)
+    .orderBy(order[filter.sort ?? "newest"], asc(products.slug))
+    .limit(filter.limit ?? 100)
+    .offset(filter.offset ?? 0);
+  const [counted] = await db
+    .select({ total: count() })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .where(where);
+  return { products: await withVariants(db, rows.map((r) => r.product)), total: counted!.total };
+}
+
+/** Variants of visible products that are nearly or fully sold out. */
+export async function countLowStock(db: Db): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(variants)
+    .innerJoin(products, eq(variants.productId, products.id))
+    .where(and(eq(products.active, true), lte(variants.stock, LOW_STOCK)));
+  return row!.total;
 }
 
 export async function getProduct(db: Db, by: { slug: string } | { id: string }) {
@@ -78,19 +135,49 @@ export interface VariantInput {
   sku: string;
   label: Text;
   price: number;
+  compareAtPrice: number | null;
   stock: number;
 }
+export interface ImageInput {
+  type: string;
+  data: Uint8Array;
+}
 
-export function createProduct(db: Db, input: ProductInput, variant: VariantInput) {
+const imagePath = (id: string) => `/images/${id}`;
+
+/** Saves an uploaded picture, if there is one, and returns the link to store with the product. */
+async function saveImage(db: Db, imageUrl: string | null, image?: ImageInput) {
+  if (!image) return imageUrl;
+  const [saved] = await db.insert(images).values(image).returning({ id: images.id });
+  return imagePath(saved!.id);
+}
+
+export async function getImage(db: Db, id: string) {
+  const [image] = await db.select().from(images).where(eq(images.id, id));
+  return image ?? null;
+}
+
+export function createProduct(db: Db, input: ProductInput, variant: VariantInput, image?: ImageInput) {
   return db.transaction(async (tx) => {
-    const [product] = await tx.insert(products).values(input).returning();
+    const imageUrl = await saveImage(tx, input.imageUrl, image);
+    const [product] = await tx.insert(products).values({ ...input, imageUrl }).returning();
     await tx.insert(variants).values({ ...variant, productId: product!.id });
     return product!;
   });
 }
 
-export async function updateProduct(db: Db, id: string, input: ProductInput) {
-  await db.update(products).set(input).where(eq(products.id, id));
+export function updateProduct(db: Db, id: string, input: ProductInput, image?: ImageInput) {
+  return db.transaction(async (tx) => {
+    const [before] = await tx.select().from(products).where(eq(products.id, id)).for("update");
+    const imageUrl = await saveImage(tx, input.imageUrl, image);
+    await tx.update(products).set({ ...input, imageUrl }).where(eq(products.id, id));
+    // Remove the uploaded picture this one replaced, unless another product shows it.
+    const old = before?.imageUrl;
+    if (old && old !== imageUrl && old.startsWith(imagePath(""))) {
+      const [used] = await tx.select({ id: products.id }).from(products).where(eq(products.imageUrl, old)).limit(1);
+      if (!used) await tx.delete(images).where(sql`${images.id}::text = ${old.slice(imagePath("").length)}`);
+    }
+  });
 }
 
 export async function addVariant(db: Db, productId: string, input: VariantInput) {
@@ -104,12 +191,12 @@ export async function addVariant(db: Db, productId: string, input: VariantInput)
 export async function updateVariant(
   db: Db,
   id: string,
-  input: { sku: string; label: Text; price: number; stockChange: number },
+  { stockChange, ...input }: Omit<VariantInput, "stock"> & { stockChange: number },
 ) {
   const updated = await db
     .update(variants)
-    .set({ sku: input.sku, label: input.label, price: input.price, stock: sql`${variants.stock} + ${input.stockChange}` })
-    .where(and(eq(variants.id, id), sql`${variants.stock} + ${input.stockChange} >= 0`))
+    .set({ ...input, stock: sql`${variants.stock} + ${stockChange}` })
+    .where(and(eq(variants.id, id), sql`${variants.stock} + ${stockChange} >= 0`))
     .returning({ id: variants.id });
   return updated.length === 1;
 }

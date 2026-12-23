@@ -4,6 +4,8 @@ import { nextStatuses, restocks } from "@kit/core";
 import { getOrder } from "@kit/db";
 import { ActionForm } from "@/components/action-form";
 import { OrderDetails } from "@/components/order-details";
+import { OrderProgress } from "@/components/order-progress";
+import { PrintButton } from "@/components/print-button";
 import { moveOrder } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -17,10 +19,16 @@ export default async function AdminOrderPage({ params }: PageProps<"/[locale]/ad
   if (!order) notFound();
   return (
     <>
-      <h1>{fill(m.orderNumber, { n: order.number })}</h1>
-      <p>
-        <b>{m.status[order.status]}</b> · {date(order.createdAt)}
+      <div className="head">
+        <h1>{fill(m.orderNumber, { n: order.number })}</h1>
+        <PrintButton label={m.admin.print} />
+      </div>
+      <p className="contact">
+        <span>{date(order.createdAt)}</span>
+        <a href={`tel:${order.phone}`}>{m.admin.call}</a>
+        <a href={`https://wa.me/${order.phone.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a>
       </p>
+      <OrderProgress order={order} locale={locale} />
       <div className="actions">
         {nextStatuses(order.status).map((status) => (
           <ActionForm
@@ -28,8 +36,15 @@ export default async function AdminOrderPage({ params }: PageProps<"/[locale]/ad
             action={moveOrder.bind(null, locale, order.id)}
             submit={m.admin.moveTo[status]}
             buttonClass={restocks(status) ? "button quiet" : "button"}
+            confirm={restocks(status) || status === "delivered" ? m.admin.confirmFinal : undefined}
           >
             <input type="hidden" name="to" value={status} />
+            {status === "shipped" && (
+              <label>
+                {m.trackingNumber} ({m.optional})
+                <input name="trackingNumber" dir="ltr" maxLength={100} />
+              </label>
+            )}
           </ActionForm>
         ))}
       </div>

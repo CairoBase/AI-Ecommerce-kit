@@ -52,7 +52,7 @@ export interface DemoProduct {
   imageUrl: string;
   attributes: Record<string, string>;
   /** Prices are in riyals; see CountryPreset.demoPriceMultiplier. */
-  variants: { sku: string; label: Text; price: number; stock: number }[];
+  variants: { sku: string; label: Text; price: number; compareAtPrice?: number; stock: number }[];
 }
 
 export interface BusinessPreset {
@@ -70,6 +70,8 @@ export interface ShippingProvider {
   name: Text;
   /** Tax-inclusive price in minor units, or null when the region is not served. */
   quote(input: { regionCode: string; subtotal: number }): number | null;
+  /** Subtotal, in minor units, from which delivery is free. Shown to customers. */
+  freeFrom?: number;
 }
 
 /** Online gateways arrive in phase 3 and will extend this with sessions and webhooks. */
