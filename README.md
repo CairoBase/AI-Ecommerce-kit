@@ -25,6 +25,15 @@ Your admin password is in `apps/store/.env`. Open http://localhost:3000.
 
 The default store is Saudi. For Egypt, copy `apps/store/examples/egypt.config.ts` over `apps/store/store.config.ts` before `npm run db`.
 
+## Let us run your store
+
+The kit is free. If you would rather not manage servers, [CairoBase](https://cairobase.com) offers paid plans:
+
+- **Monthly care:** hosting, updates, backups and support for your store.
+- **Hosted store:** we set up and run your store for a monthly fee, with no technical work on your side.
+
+[**Contact CairoBase**](https://cairobase.com/en/contact/)
+
 ## Why
 
 People building stores with AI spend tokens regenerating the same cart, orders, inventory, checkout and admin code. AI Ecommerce Kit provides those parts ready-made, so AI is only needed for what makes each store different.

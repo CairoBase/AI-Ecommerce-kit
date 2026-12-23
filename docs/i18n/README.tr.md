@@ -23,6 +23,15 @@ npm run dev
 
 Yönetici parolası `apps/store/.env` dosyasındadır. http://localhost:3000 adresini açın.
 
+## Mağazanızı biz yönetelim
+
+Kit ücretsizdir. Sunucu yönetmek istemiyorsanız [CairoBase](https://cairobase.com) ücretli planlar sunar:
+
+- **Aylık bakım:** mağazanız için barındırma, güncelleme, yedekleme ve destek.
+- **Barındırılan mağaza:** aylık ücret karşılığında mağazanızı kurar ve işletiriz; teknik işlerle uğraşmazsınız.
+
+[**CairoBase ile iletişime geçin**](https://cairobase.com/en/contact/)
+
 ## Neden
 
 Yapay zekâ ile mağaza kuranlar; sepet, sipariş, stok, ödeme ve yönetim kodunu tekrar tekrar üretmek için token harcıyor. AI Ecommerce Kit bu parçaları hazır sunar, böylece yapay zekâ yalnızca mağazanızı farklı kılan kısımlar için gerekir.

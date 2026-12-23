@@ -25,7 +25,12 @@ export default async function ShopLayout({ children, params }: LayoutProps<"/[lo
       </header>
       <main className="wrap">{children}</main>
       <footer className="wrap site-footer">
-        <span>{m.demoNotice}</span>
+        {store.demo && (
+          <>
+            <span>{m.demoNotice}</span>
+            <a href={m.servicesUrl}>{m.services}</a>
+          </>
+        )}
         <a href="https://cairobase.com">AI Ecommerce Kit by CairoBase</a>
       </footer>
     </>

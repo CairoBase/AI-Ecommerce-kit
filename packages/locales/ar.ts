@@ -50,6 +50,8 @@ export const ar: Messages = {
   somethingWrong: "حدث خطأ. حاول مرة أخرى.",
   tryAgain: "إعادة المحاولة",
   demoNotice: "متجر تجريبي. المنتجات والأسعار للعرض فقط.",
+  services: "تريد متجرًا مثل هذا؟ تستضيفه CairoBase وتديره لك مقابل رسوم شهرية.",
+  servicesUrl: "https://cairobase.com/ar/contact/",
   errors: {
     EMPTY_CART: "سلتك فارغة.",
     OUT_OF_STOCK: "نفدت كمية أحد المنتجات قبل إتمام طلبك. راجع السلة.",

@@ -8,6 +8,8 @@ export interface StoreConfig {
   defaultLocale: string;
   payments: PaymentProvider[];
   shipping: ShippingProvider;
+  /** Shows the demo notice and the CairoBase services link in the footer. Set to false before launch. */
+  demo?: boolean;
 }
 
 export function defineStore(config: StoreConfig): StoreConfig {

@@ -48,6 +48,8 @@ export const en = {
   somethingWrong: "Something went wrong. Please try again.",
   tryAgain: "Try again",
   demoNotice: "Demo store. Products and prices are examples.",
+  services: "Want a store like this? CairoBase can host and run it for a monthly fee.",
+  servicesUrl: "https://cairobase.com/en/contact/",
   errors: {
     EMPTY_CART: "Your cart is empty.",
     OUT_OF_STOCK: "An item sold out before you ordered. Check your cart.",

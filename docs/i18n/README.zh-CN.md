@@ -23,6 +23,15 @@ npm run dev
 
 管理员密码在 `apps/store/.env` 中。打开 http://localhost:3000。
 
+## 把商店交给我们运营
+
+本套件免费。如果你不想管理服务器，[CairoBase](https://cairobase.com) 提供付费方案：
+
+- **每月维护：** 为你的商店提供托管、更新、备份和支持。
+- **托管商店：** 按月付费，由我们搭建并运行你的商店，你无需处理任何技术工作。
+
+[**联系 CairoBase**](https://cairobase.com/en/contact/)
+
 ## 为什么
 
 用 AI 搭建商店时，大量 token 被用来反复生成相同的购物车、订单、库存、结账和后台代码。AI Ecommerce Kit 提供这些现成的部分，AI 只需处理让每家商店与众不同的内容。

@@ -23,6 +23,15 @@ npm run dev
 
 Das Admin-Passwort steht in `apps/store/.env`. Öffne http://localhost:3000.
 
+## Wir betreiben deinen Shop
+
+Das Kit ist kostenlos. Wenn du keine Server verwalten möchtest, bietet [CairoBase](https://cairobase.com) kostenpflichtige Pakete an:
+
+- **Monatliche Betreuung:** Hosting, Updates, Backups und Support für deinen Shop.
+- **Gehosteter Shop:** Wir richten deinen Shop ein und betreiben ihn gegen eine monatliche Gebühr, ohne technischen Aufwand für dich.
+
+[**CairoBase kontaktieren**](https://cairobase.com/en/contact/)
+
 ## Warum
 
 Wer Shops mit KI baut, verbraucht Tokens, um immer wieder denselben Code für Warenkorb, Bestellungen, Lager, Kasse und Verwaltung zu erzeugen. AI Ecommerce Kit liefert diese Teile fertig, sodass KI nur noch für das gebraucht wird, was einen Shop besonders macht.

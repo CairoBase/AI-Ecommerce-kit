@@ -23,6 +23,15 @@ npm run dev
 
 Kata sandi admin ada di `apps/store/.env`. Buka http://localhost:3000.
 
+## Biar kami yang mengelola toko Anda
+
+Kit ini gratis. Jika Anda tidak ingin mengelola server, [CairoBase](https://cairobase.com) menawarkan paket berbayar:
+
+- **Perawatan bulanan:** hosting, pembaruan, pencadangan, dan dukungan untuk toko Anda.
+- **Toko terkelola:** kami menyiapkan dan menjalankan toko Anda dengan biaya bulanan, tanpa pekerjaan teknis dari pihak Anda.
+
+[**Hubungi CairoBase**](https://cairobase.com/en/contact/)
+
 ## Mengapa
 
 Membangun toko dengan AI menghabiskan token untuk membuat ulang kode yang sama: keranjang, pesanan, stok, checkout, dan admin. AI Ecommerce Kit menyediakan bagian itu dalam keadaan siap pakai, sehingga AI hanya diperlukan untuk hal yang membedakan toko Anda.

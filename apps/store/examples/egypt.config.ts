@@ -13,6 +13,8 @@ export default defineStore({
   business: electronics,
   locales: ["ar", "en"],
   defaultLocale: "ar",
+  // Set to false before launch. Hides the demo notice and services link.
+  demo: true,
   payments: [cod({ fee: 2000, maxTotal: 6000000 })],
   shipping: flatRate({
     price: 8500,

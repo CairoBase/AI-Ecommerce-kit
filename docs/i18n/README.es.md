@@ -23,6 +23,15 @@ npm run dev
 
 La contraseña de administración está en `apps/store/.env`. Abre http://localhost:3000.
 
+## Deja tu tienda en nuestras manos
+
+El kit es gratuito. Si prefieres no administrar servidores, [CairoBase](https://cairobase.com) ofrece planes de pago:
+
+- **Mantenimiento mensual:** alojamiento, actualizaciones, copias de seguridad y soporte para tu tienda.
+- **Tienda alojada:** instalamos y gestionamos tu tienda por una cuota mensual, sin trabajo técnico por tu parte.
+
+[**Contactar con CairoBase**](https://cairobase.com/en/contact/)
+
 ## Por qué
 
 Crear tiendas con IA gasta tokens en regenerar siempre el mismo código: carrito, pedidos, inventario, pago y administración. AI Ecommerce Kit ofrece esas partes ya hechas, de modo que la IA solo hace falta para lo que diferencia a cada tienda.
