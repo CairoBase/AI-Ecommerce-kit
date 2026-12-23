@@ -4,24 +4,21 @@
 
 AIコーディングツール向けに設計された、オープンソースのECスターターキットです。国、業種、言語、通貨、決済方法、配送方法を選ぶと、その部分だけを含む動作するストアが手に入ります。
 
-**ステータス：開発初期。** サウジアラビアまたはエジプト向けのストアが、代金引換と管理画面付きでローカルで動作します。オンライン決済、配送業者との連携、CLIはまだ使えません。計画の全文は [IDEA.md](../../IDEA.md)（アラビア語）にあります。
+**ステータス：開発初期。** サウジアラビアまたはエジプト向けのストアが、代金引換と管理画面付きでローカルで動作します。オンライン決済と配送業者との連携はまだ使えません。計画の全文は [IDEA.md](../../IDEA.md)（アラビア語）にあります。
 
 ## 試してみる
 
-Node.js 22以降が必要です。データベースは付属しています。2つ目のターミナルで起動したままにしてください。
+Node.js 22以降が必要です。データベースは付属しています。
 
 ```sh
-git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
-cd AI-Ecommerce-kit
-npm install
-npm run setup
-npm run db          # second terminal
-npm run db:migrate
-npm run db:seed
-npm run dev
+npx create-ai-ecommerce-kit my-store --country sa --yes
+cd my-store
+npm run dev:local
 ```
 
-管理者パスワードは `apps/store/.env` にあります。http://localhost:3000 を開いてください。
+http://localhost:3000 を開いてください。管理者パスワードは `apps/store/.env` にあります。
+
+エジプトの場合は `--country eg` を指定します。`--yes` を外すと、質問に答えて選べます。
 
 ## ストアの運用をお任せください
 

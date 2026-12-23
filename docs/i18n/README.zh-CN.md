@@ -4,24 +4,21 @@
 
 专为 AI 编程工具打造的开源电商入门套件。选择国家、行业、语言、货币、支付和配送方式，即可得到一个只包含这些部分的可运行商店。
 
-**状态：早期开发。** 面向沙特阿拉伯或埃及的商店已可在本地运行，支持货到付款和管理后台。在线支付、快递对接和命令行工具尚未完成。完整计划见 [IDEA.md](../../IDEA.md)（阿拉伯语）。
+**状态：早期开发。** 面向沙特阿拉伯或埃及的商店已可在本地运行，支持货到付款和管理后台。在线支付和快递对接尚未完成。完整计划见 [IDEA.md](../../IDEA.md)（阿拉伯语）。
 
 ## 试用
 
-需要 Node.js 22 或更高版本。数据库已包含在内，请在第二个终端中保持运行。
+需要 Node.js 22 或更高版本。数据库已包含在内。
 
 ```sh
-git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
-cd AI-Ecommerce-kit
-npm install
-npm run setup
-npm run db          # second terminal
-npm run db:migrate
-npm run db:seed
-npm run dev
+npx create-ai-ecommerce-kit my-store --country sa --yes
+cd my-store
+npm run dev:local
 ```
 
-管理员密码在 `apps/store/.env` 中。打开 http://localhost:3000。
+打开 http://localhost:3000。管理员密码在 `apps/store/.env` 中。
+
+埃及商店请使用 `--country eg`。去掉 `--yes` 即可通过问答进行选择。
 
 ## 把商店交给我们运营
 

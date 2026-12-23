@@ -4,24 +4,21 @@
 
 Un kit de inicio de comercio electrónico de código abierto, pensado para herramientas de programación con IA. Elige país, tipo de negocio, idiomas, moneda, métodos de pago y envío, y obtén una tienda funcional que contiene solo esas partes.
 
-**Estado: desarrollo inicial.** Una tienda para Arabia Saudí o Egipto funciona en local, con pago contra reembolso y panel de administración. Los pagos en línea, los transportistas y la CLI aún no están listos. El plan completo está en [IDEA.md](../../IDEA.md) (en árabe).
+**Estado: desarrollo inicial.** Una tienda para Arabia Saudí o Egipto funciona en local, con pago contra reembolso y panel de administración. Los pagos en línea y los transportistas aún no están listos. El plan completo está en [IDEA.md](../../IDEA.md) (en árabe).
 
 ## Pruébalo
 
-Requiere Node.js 22 o posterior. La base de datos está incluida; mantenla abierta en una segunda terminal.
+Requiere Node.js 22 o posterior. La base de datos está incluida.
 
 ```sh
-git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
-cd AI-Ecommerce-kit
-npm install
-npm run setup
-npm run db          # second terminal
-npm run db:migrate
-npm run db:seed
-npm run dev
+npx create-ai-ecommerce-kit my-store --country sa --yes
+cd my-store
+npm run dev:local
 ```
 
-La contraseña de administración está en `apps/store/.env`. Abre http://localhost:3000.
+Abre http://localhost:3000. La contraseña de administración está en `apps/store/.env`.
+
+Para Egipto, usa `--country eg`. Quita `--yes` para responder a preguntas.
 
 ## Deja tu tienda en nuestras manos
 

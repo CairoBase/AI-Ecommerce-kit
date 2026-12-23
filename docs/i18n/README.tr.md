@@ -4,24 +4,21 @@
 
 Yapay zekâ kodlama araçları için tasarlanmış açık kaynaklı bir e-ticaret başlangıç kiti. Ülkenizi, iş türünüzü, dilleri, para birimini, ödeme ve kargo yöntemlerini seçin; yalnızca bu parçaları içeren çalışan bir mağaza edinin.
 
-**Durum: erken geliştirme.** Suudi Arabistan veya Mısır için bir mağaza, kapıda ödeme ve yönetim paneliyle yerel olarak çalışıyor. Çevrimiçi ödeme, kargo şirketleri ve CLI henüz hazır değil. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
+**Durum: erken geliştirme.** Suudi Arabistan veya Mısır için bir mağaza, kapıda ödeme ve yönetim paneliyle yerel olarak çalışıyor. Çevrimiçi ödeme ve kargo şirketleri henüz hazır değil. Planın tamamı [IDEA.md](../../IDEA.md) dosyasında (Arapça).
 
 ## Deneyin
 
-Node.js 22 veya üstü gerekir. Veritabanı dahildir; ikinci bir terminalde açık bırakın.
+Node.js 22 veya üstü gerekir. Veritabanı dahildir.
 
 ```sh
-git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
-cd AI-Ecommerce-kit
-npm install
-npm run setup
-npm run db          # second terminal
-npm run db:migrate
-npm run db:seed
-npm run dev
+npx create-ai-ecommerce-kit my-store --country sa --yes
+cd my-store
+npm run dev:local
 ```
 
-Yönetici parolası `apps/store/.env` dosyasındadır. http://localhost:3000 adresini açın.
+http://localhost:3000 adresini açın. Yönetici parolası `apps/store/.env` dosyasındadır.
+
+Mısır için `--country eg` kullanın. Soruları yanıtlamak için `--yes` seçeneğini kaldırın.
 
 ## Mağazanızı biz yönetelim
 

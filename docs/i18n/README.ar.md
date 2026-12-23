@@ -6,26 +6,21 @@
 
 ستارتر كيت مفتوح المصدر للتجارة الإلكترونية، مصمم لأدوات البرمجة بالذكاء الاصطناعي. اختر الدولة والنشاط واللغات والعملة وطرق الدفع والشحن، واحصل على متجر يعمل ويحتوي على هذه الأجزاء فقط.
 
-**الحالة: تطوير مبكر.** يعمل محليًا متجر للسعودية أو مصر بالدفع عند الاستلام ولوحة تحكم. الدفع الإلكتروني وشركات الشحن وأداة سطر الأوامر ليست جاهزة بعد. الخطة الكاملة في [IDEA.md](../../IDEA.md).
+**الحالة: تطوير مبكر.** يعمل محليًا متجر للسعودية أو مصر بالدفع عند الاستلام ولوحة تحكم. الدفع الإلكتروني وشركات الشحن ليست جاهزة بعد. الخطة الكاملة في [IDEA.md](../../IDEA.md).
 
 ## جرّبه
 
-تحتاج إلى Node.js 22 أو أحدث. قاعدة البيانات مضمنة، واتركها تعمل في نافذة أوامر ثانية.
+تحتاج إلى Node.js 22 أو أحدث. قاعدة البيانات مضمنة.
 
 ```sh
-git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
-cd AI-Ecommerce-kit
-npm install
-npm run setup
-npm run db          # second terminal
-npm run db:migrate
-npm run db:seed
-npm run dev
+npx create-ai-ecommerce-kit my-store --country sa --yes
+cd my-store
+npm run dev:local
 ```
 
-كلمة مرور لوحة التحكم في `apps/store/.env`. افتح http://localhost:3000.
+افتح http://localhost:3000. كلمة مرور لوحة التحكم في `apps/store/.env`.
 
-المتجر الافتراضي سعودي. لمصر، انسخ `apps/store/examples/egypt.config.ts` مكان `apps/store/store.config.ts` قبل تشغيل `npm run db`.
+لمصر استخدم `--country eg`. واحذف `--yes` إذا أردت أن تسألك الأداة عن اختياراتك.
 
 ## دعنا ندير متجرك
 

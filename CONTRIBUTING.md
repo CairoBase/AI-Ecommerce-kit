@@ -25,6 +25,18 @@ A new country also needs:
 
 `README.md` (English) is the source, and translations are in `docs/i18n/`. The translations were drafted with AI, so corrections from native speakers are very welcome.
 
+## Work on the kit
+
+```sh
+git clone https://github.com/CairoBase/AI-Ecommerce-kit.git
+cd AI-Ecommerce-kit
+npm install
+npm run setup
+npm run dev:local
+```
+
+The kit runs as the Saudi store. To run Egypt, copy `apps/store/examples/egypt.config.ts` over `apps/store/store.config.ts`, and do not commit that change.
+
 ## Before opening a pull request
 
 Run `npm test` and `npm run typecheck`. [AGENTS.md](AGENTS.md) maps the code and has step-by-step recipes.
