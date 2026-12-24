@@ -21,7 +21,14 @@ export function i18n(locale: string) {
     t: (value: Text) => text(value, known),
     money: (amount: number) => formatMoney(amount, store.country.currency, known, store.country.code),
     date: (value: Date) =>
-      new Intl.DateTimeFormat(intlLocale(known, store.country.code), { dateStyle: "medium", timeStyle: "short" }).format(value),
+      new Intl.DateTimeFormat(intlLocale(known, store.country.code), {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: store.country.timeZone,
+      }).format(value),
+    /** A calendar day such as "2026-01-31". */
+    day: (value: string) =>
+      new Intl.DateTimeFormat(intlLocale(known, store.country.code), { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`)),
     taxName: text(store.country.tax.name, known),
   };
 }

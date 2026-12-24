@@ -1,23 +1,40 @@
 "use server";
 
+import { randomBytes, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { latinDigits, OrderError, orderStatuses, toMinor, validateFields, type Field, type Text } from "@kit/core";
+import { fromLocalTime, latinDigits, OrderError, orderStatuses, toMinor, validateFields, type Field, type Text } from "@kit/core";
 import {
+  addImage,
   addVariant,
+  cancelHome,
   changeOrderStatus,
   createCategory,
   createProduct,
   deleteCategory,
+  duplicateProduct,
+  getHomeVersion,
+  listCustomers,
+  listOrders,
+  listProducts,
+  publishHome,
+  saveCustomerNote,
+  saveOrderNote,
+  saveSetting,
+  setProductsActive,
   updateCategory,
   updateProduct,
   updateVariant,
+  updateVariants,
 } from "@kit/db";
 import store from "@/store.config";
 import type { FormState } from "./actions";
 import { requireAdmin, signIn, signOut } from "./auth";
+import { DASHBOARD, NOTE, widgets } from "./dashboard";
 import { db } from "./db";
+import { DRAFT, isComplete, parseSections, type HomeDraft } from "./home";
 import { fill, i18n } from "./i18n";
 import { readImage } from "./upload";
 
@@ -56,6 +73,7 @@ function hasCode(error: unknown, expected: string): boolean {
 }
 const isDuplicate = (error: unknown) => hasCode(error, "23505");
 const isInUse = (error: unknown) => hasCode(error, "23503");
+const breaksCheck = (error: unknown) => hasCode(error, "23514");
 
 /** Collects form problems by label, so the message can name them. */
 function reader(form: FormData, locale: string) {
@@ -210,4 +228,180 @@ export async function saveVariant(
   }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+const picked = (form: FormData) => z.array(z.uuid()).max(200).parse(form.getAll("pick"));
+
+/** Moves the selected orders one step. Orders at another step are left alone and counted. */
+export async function moveOrders(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const ids = picked(form);
+  if (ids.length === 0) return { error: m.admin.pickFirst };
+  const to = z.enum(["confirmed", "shipped", "delivered"]).parse(form.get("to"));
+  let moved = 0;
+  for (const id of ids) {
+    try {
+      await changeOrderStatus(db(), store, id, to);
+      moved++;
+    } catch (error) {
+      if (!(error instanceof OrderError)) throw error;
+    }
+  }
+  revalidatePath("/", "layout");
+  const skipped = ids.length - moved;
+  const message = [moved > 0 && fill(m.admin.moved, { n: moved }), skipped > 0 && fill(m.admin.notMoved, { n: skipped })].filter(Boolean).join(" ");
+  return moved > 0 ? { ok: true, message } : { error: message };
+}
+
+/** The products table: saves edited prices and stock, or shows or hides the selected products. */
+export async function changeProducts(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const task = z.enum(["save", "show", "hide"]).parse(form.get("do"));
+  if (task !== "save") {
+    const ids = picked(form);
+    if (ids.length === 0) return { error: m.admin.pickFirst };
+    await setProductsActive(db(), ids, task === "show");
+  } else {
+    const read = reader(form, known);
+    const changes = [];
+    for (const key of form.keys()) {
+      if (!key.startsWith("stock.")) continue;
+      const id = z.uuid().parse(key.slice("stock.".length));
+      const sku = read.get(`sku.${id}`);
+      const now = { price: read.number(`price.${id}`, `${m.admin.price} ${sku}`, price), stock: read.number(key, `${m.admin.stock} ${sku}`, wholeNumber) };
+      const shown = { price: Number(read.get(`shownPrice.${id}`)), stock: Number(read.get(`shownStock.${id}`)) };
+      if (now.price !== shown.price || now.stock !== shown.stock)
+        changes.push({ id, price: now.price === shown.price ? undefined : now.price, stockChange: now.stock - shown.stock });
+    }
+    if (read.problems.length > 0) return read.error();
+    try {
+      if (!(await updateVariants(db(), changes))) return { error: m.admin.stockConflict };
+    } catch (error) {
+      if (breaksCheck(error)) return { error: fill(m.admin.check, { fields: m.admin.comparePrice }) };
+      throw error;
+    }
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function copyProduct(locale: string, id: string): Promise<FormState> {
+  const { locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const copy = await duplicateProduct(db(), z.uuid().parse(id), randomBytes(3).toString("hex"));
+  revalidatePath("/", "layout");
+  redirect(`/${known}/admin/products/${copy?.id ?? ""}`);
+}
+
+const readNote = (form: FormData) => String(form.get("note") ?? "").trim().slice(0, 2000) || null;
+
+export async function noteOrder(locale: string, id: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin(i18n(locale).locale);
+  await saveOrderNote(db(), z.uuid().parse(id), readNote(form));
+  return { ok: true };
+}
+
+export async function noteCustomer(locale: string, id: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin(i18n(locale).locale);
+  await saveCustomerNote(db(), z.uuid().parse(id), readNote(form));
+  return { ok: true };
+}
+
+export async function noteDashboard(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  await requireAdmin(i18n(locale).locale);
+  await saveSetting(db(), NOTE, readNote(form) ?? "");
+  return { ok: true };
+}
+
+/** Saves which dashboard parts are shown, in order. */
+export async function arrangeDashboard(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  const { locale: known } = i18n(locale);
+  await requireAdmin(known);
+  await saveSetting(db(), DASHBOARD, [...new Set(z.array(z.enum(widgets)).parse(form.getAll("widget")))]);
+  revalidatePath(`/${known}/admin`);
+  return { ok: true };
+}
+
+export async function setAdminTheme(locale: string, form: FormData) {
+  await requireAdmin(i18n(locale).locale);
+  (await cookies()).set("admin-theme", form.get("theme") === "dark" ? "dark" : "light", { sameSite: "strict", maxAge: 31_536_000, path: "/" });
+}
+
+export interface FoundItem {
+  kind: "orders" | "customers" | "products";
+  href: string;
+  title: string;
+  detail: string;
+}
+
+/** Results for the search box that opens with Ctrl+K. */
+export async function findAnything(locale: string, query: string): Promise<FoundItem[]> {
+  const { m, t, money, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const search = z.string().parse(query).trim().slice(0, 80);
+  if (search === "") return [];
+  const path = `/${known}/admin`;
+  const [{ orders }, { customers }, { products }] = await Promise.all([
+    listOrders(db(), { search, limit: 5 }),
+    listCustomers(db(), { search, limit: 5 }),
+    listProducts(db(), { search, includeInactive: true, limit: 5 }),
+  ]);
+  return [
+    // The invisible marks around the phone number keep its "+" in place in Arabic text.
+    ...orders.map((o) => ({ kind: "orders" as const, href: `${path}/orders/${o.id}`, title: `${o.number} · ${o.customerName}`, detail: `${m.status[o.status]} · ${money(o.total)}` })),
+    ...customers.map((c) => ({ kind: "customers" as const, href: `${path}/customers/${c.id}`, title: c.name, detail: `\u2066${c.phone}\u2069` })),
+    ...products.map((p) => ({ kind: "products" as const, href: `${path}/products/${p.id}`, title: t(p.name), detail: p.active ? "" : m.admin.hidden })),
+  ];
+}
+
+export type HomeResult = { revision: number } | { error: string };
+
+export async function saveHomeDraft(locale: string, input: unknown, origin: string, revision: number): Promise<HomeResult> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const draft: HomeDraft = { sections: parseSections(input), origin: z.string().max(100).parse(origin) };
+  const saved = await saveSetting(db(), DRAFT, draft, z.number().int().min(0).parse(revision));
+  return saved === null ? { error: m.admin.home.conflict } : { revision: saved };
+}
+
+/** Publishes the draft now, or at a time written in the store's time zone. */
+export async function publishDraft(locale: string, input: unknown, origin: string, revision: number, at: string | null): Promise<HomeResult> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const sections = parseSections(input);
+  if (!isComplete(sections)) return { error: m.admin.home.incomplete };
+  const time = at === null ? undefined : fromLocalTime(z.string().parse(at), store.country.timeZone);
+  if (time === null || (time && time <= new Date())) return { error: m.admin.home.badTime };
+  const saved = await saveHomeDraft(known, sections, origin, revision);
+  if ("error" in saved) return saved;
+  await publishHome(db(), sections, time);
+  revalidatePath("/", "layout");
+  return saved;
+}
+
+export async function cancelScheduledHome(locale: string, id: string): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const cancelled = await cancelHome(db(), z.uuid().parse(id));
+  revalidatePath(`/${known}/admin/home`);
+  return cancelled ? { ok: true } : { error: m.errors.INVALID_TRANSITION };
+}
+
+/** Copies an earlier version into the draft. A null id brings back the page from store.config.ts. */
+export async function restoreHome(locale: string, id: string | null): Promise<FormState> {
+  const { locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const sections = id === null ? store.home : (await getHomeVersion(db(), z.uuid().parse(id)))?.sections;
+  if (sections) await saveSetting(db(), DRAFT, { sections, origin: randomUUID() } satisfies HomeDraft);
+  revalidatePath(`/${known}/admin/home`);
+  return { ok: true };
+}
+
+/** Saves a picture for the home page. Returns its link, or null when the file is not acceptable. */
+export async function uploadPicture(locale: string, form: FormData): Promise<string | null> {
+  await requireAdmin(i18n(locale).locale);
+  const image = await readImage(form.get("upload"));
+  return image ? addImage(db(), image) : null;
 }

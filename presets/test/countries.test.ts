@@ -11,6 +11,7 @@ describe.each(countries)("$code preset", (country) => {
       expect(new Set(keys).size).toBe(keys.length);
   });
   it("cites its tax source", () => {
+    expect(() => new Intl.DateTimeFormat("en", { timeZone: country.timeZone })).not.toThrow();
     expect(country.tax.source).toMatch(/^https:/);
     expect(country.tax.reviewedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });

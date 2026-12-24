@@ -15,6 +15,8 @@ export interface FormState {
   /** Names of the fields that need attention. */
   fields?: string[];
   ok?: boolean;
+  /** Shown instead of the form's usual success text. */
+  message?: string;
 }
 
 const quantity = z.coerce.number().int().min(0).max(MAX_QUANTITY);

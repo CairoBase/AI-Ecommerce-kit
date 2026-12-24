@@ -1,80 +1,53 @@
-import Form from "next/form";
 import Link from "next/link";
-import { orderStatuses } from "@kit/core";
-import { countLowStock, listOrders, orderSummary } from "@kit/db";
-import { pageNumber, Pagination, withQuery } from "@/components/pagination";
+import { intlLocale } from "@kit/core";
+import { getSetting } from "@kit/db";
+import { ActionForm } from "@/components/action-form";
+import { widgetNames, widgetViews } from "@/components/dashboard";
+import { DashboardEditor } from "@/components/dashboard-editor";
+import { arrangeDashboard } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth";
+import { DASHBOARD, periods, widgets, type Widget } from "@/lib/dashboard";
 import { db } from "@/lib/db";
 import { pageI18n } from "@/lib/i18n";
+import store from "@/store.config";
 
-const PAGE_SIZE = 25;
-
-export default async function OrdersPage({ params, searchParams }: PageProps<"/[locale]/admin">) {
-  const { locale, m, money, date } = await pageI18n(params);
+export default async function DashboardPage({ params, searchParams }: PageProps<"/[locale]/admin">) {
+  const { locale, m } = await pageI18n(params);
   await requireAdmin(locale);
-  const query = await searchParams;
-  const status = orderStatuses.find((s) => s === query.status);
-  const q = typeof query.q === "string" ? query.q.trim().slice(0, 80) || undefined : undefined;
-  const page = pageNumber(query.page);
-  const [{ orders, total }, summary, lowStock] = await Promise.all([
-    listOrders(db(), { status, search: q, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
-    orderSummary(db()),
-    countLowStock(db()),
-  ]);
-  const path = `/${locale}/admin`;
+  const { days: asked } = await searchParams;
+  const days = periods.find((p) => String(p) === asked) ?? 30;
+  const saved = await getSetting<Widget[]>(db(), DASHBOARD);
+  const shown = saved ? widgets.filter((w) => saved.value.includes(w)).sort((a, b) => saved.value.indexOf(a) - saved.value.indexOf(b)) : [...widgets];
+  // Chooses the right plural: "7 أيام" but "30 يومًا".
+  const dayCount = new Intl.NumberFormat(intlLocale(locale, store.country.code), { style: "unit", unit: "day", unitDisplay: "long" });
+  const names = widgetNames(locale);
   return (
     <>
-      <h1>{m.admin.orders}</h1>
-      <div className="stats">
-        <Link href={withQuery(path, { status: "pending" })}><b>{summary.byStatus.pending ?? 0}</b>{m.admin.toConfirm}</Link>
-        <Link href={withQuery(path, { status: "confirmed" })}><b>{summary.byStatus.confirmed ?? 0}</b>{m.admin.toShip}</Link>
-        <Link href={`${path}/products?low=1`}><b>{lowStock}</b>{m.admin.lowStock}</Link>
-        <div><b>{money(summary.deliveredLast30Days)}</b>{m.admin.delivered30}</div>
+      <div className="head">
+        <h1>{m.admin.dashboard}</h1>
+        <nav className="segments" aria-label={m.admin.period}>
+          {periods.map((p) => (
+            <Link key={p} href={`/${locale}/admin?days=${p}`} aria-current={p === days ? "page" : undefined}>{dayCount.format(p)}</Link>
+          ))}
+        </nav>
       </div>
-      <Form action={path} role="search" className="search">
-        {status && <input type="hidden" name="status" value={status} />}
-        <input key={q} type="search" name="q" defaultValue={q} aria-label={m.search} placeholder={m.admin.searchOrders} maxLength={80} />
-        <button className="button quiet">{m.search}</button>
-      </Form>
-      <nav className="tabs" aria-label={m.admin.status}>
-        <Link href={withQuery(path, { q })} aria-current={status ? undefined : "page"}>{m.admin.all}</Link>
-        {orderStatuses.map((s) => (
-          <Link key={s} href={withQuery(path, { status: s, q })} aria-current={s === status ? "page" : undefined}>
-            {m.status[s]} <span className="muted">{summary.byStatus[s] ?? 0}</span>
-          </Link>
-        ))}
-      </nav>
-      {orders.length === 0 ? (
-        <p className="empty">{status || q || page > 1 ? m.admin.noMatches : m.admin.noOrders}</p>
-      ) : (
-        <div className="table">
-          <table>
-            <thead>
-              <tr>
-                <th>{m.orderNumberLabel}</th>
-                <th>{m.admin.date}</th>
-                <th>{m.admin.customer}</th>
-                <th>{m.total}</th>
-                <th>{m.admin.status}</th>
-                <th>{m.payment}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => (
-                <tr key={o.id}>
-                  <td><Link href={`${path}/orders/${o.id}`}><b>{o.number}</b></Link></td>
-                  <td>{date(o.createdAt)}</td>
-                  <td>{o.customerName}<small><bdi dir="ltr">{o.phone}</bdi></small></td>
-                  <td className="price">{money(o.total)}</td>
-                  <td><span className={`status ${o.status}`}>{m.status[o.status]}</span></td>
-                  <td>{m[o.paymentStatus]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <Pagination locale={locale} path={path} query={{ status, q }} page={page} pageSize={PAGE_SIZE} total={total} />
+      <div className="dashboard">
+        {shown.map((widget) => {
+          const View = widgetViews[widget];
+          return <View key={widget} locale={locale} days={days} />;
+        })}
+      </div>
+      <details className="box" style={{ marginBlockStart: "1rem" }}>
+        <summary>{m.admin.customize}</summary>
+        <p>{m.admin.customizeHint}</p>
+        <ActionForm action={arrangeDashboard.bind(null, locale)} submit={m.admin.save} success={m.admin.saved}>
+          <DashboardEditor
+            up={m.admin.moveUp}
+            down={m.admin.moveDown}
+            items={[...shown, ...widgets.filter((w) => !shown.includes(w))].map((id) => ({ id, label: names[id], shown: shown.includes(id) }))}
+          />
+        </ActionForm>
+      </details>
     </>
   );
 }

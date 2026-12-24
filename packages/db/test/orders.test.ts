@@ -6,8 +6,9 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { defineStore, type CountryPreset, type StoreConfig } from "@kit/core";
 import {
-  changeOrderStatus, connect, createProduct, deleteCategory, findOrder, getImage, getOrder, getProduct, listCategories, listOrders,
-  listProducts, orderSummary, placeOrder, schema, seedDemo, updateProduct, updateVariant, type Db,
+  cancelHome, changeOrderStatus, connect, createProduct, deleteCategory, duplicateProduct, findOrder, getCustomer, getHome, getImage, getOrder, getProduct, listCategories, listOrders,
+  listCustomers, listHomeVersions, listProducts, orderSummary, placeOrder, publishHome, salesByRegion, salesReport, saveSetting, schema, seedDemo,
+  topProducts, updateProduct, updateVariant, updateVariants, type Db,
 } from "@kit/db";
 import { migrationsFolder, runMigrations } from "@kit/db/migrate";
 import { cod } from "@kit/payments/cod";
@@ -20,6 +21,7 @@ const testland: CountryPreset = {
   code: "TL",
   name: { en: "Testland" },
   currency: { code: "SAR", decimals: 2 },
+  timeZone: "Asia/Riyadh",
   demoPriceMultiplier: 1,
   tax: { name: { en: "VAT" }, rateBps: 1500, source: "https://example.com", reviewedAt: "2026-01-01" },
   phone: { label: { en: "Phone" }, placeholder: "", normalize: (input) => input },
@@ -240,5 +242,100 @@ describe("catalog", () => {
     expect(await stock()).toBe(8);
     expect(await updateVariant(db, v.id, { ...base, stockChange: -9 })).toBe(false);
     expect(await stock()).toBe(8);
+  });
+});
+
+describe("reports", () => {
+  const period = { days: 7, timeZone: "Asia/Riyadh" };
+  it("counts sales without cancelled orders, and compares with the days before", async () => {
+    const before = await salesReport(db, period);
+    const { total } = await order("ZAD-P20", 2);
+    const cancelled = await order("ZAD-P20", 1);
+    await changeOrderStatus(db, store, cancelled.id, "cancelled");
+    const old = await order("ZAD-P20", 1);
+    await db.update(schema.orders).set({ createdAt: new Date(Date.now() - 8 * 86_400_000) }).where(eq(schema.orders.id, old.id));
+    const after = await salesReport(db, period);
+    expect(after.current.sales - before.current.sales).toBe(total);
+    expect(after.current.orders - before.current.orders).toBe(1);
+    expect(after.previous.sales - before.previous.sales).toBe(old.total);
+    expect(after.daily).toHaveLength(7);
+    expect(after.daily.reduce((sum, d) => sum + d.sales, 0)).toBe(after.current.sales);
+    expect(after.daily.at(-1)!.sales - before.daily.at(-1)!.sales).toBe(total);
+  });
+  it("starts each day at midnight in the store's time zone", async () => {
+    const placed = await order("ZAD-P20", 1);
+    const today = (await salesReport(db, period)).daily.at(-1)!.day;
+    // Riyadh is three hours ahead, so 21:30 UTC the day before is already today there.
+    const lateUtc = new Date(Date.parse(`${today}T00:30:00Z`) - 3 * 3_600_000);
+    await db.update(schema.orders).set({ createdAt: lateUtc }).where(eq(schema.orders.id, placed.id));
+    const inRiyadh = (await salesReport(db, period)).daily.at(-1)!.orders;
+    await db.update(schema.orders).set({ createdAt: new Date(lateUtc.getTime() - 3_600_000) }).where(eq(schema.orders.id, placed.id));
+    expect((await salesReport(db, period)).daily.at(-1)!.orders).toBe(inRiyadh - 1);
+  });
+  it("ranks products and regions", async () => {
+    await setStock("ZAD-P20", 100);
+    await order("ZAD-P20", 30);
+    const [top] = await topProducts(db, period);
+    expect(top!.name.en).toBeTruthy();
+    expect(top!.quantity).toBeGreaterThanOrEqual(30);
+    expect((await salesByRegion(db, period))[0]!.regionCode).toBe("NEAR");
+  });
+});
+
+describe("customers", () => {
+  it("adds up what each customer kept, and finds them by local phone", async () => {
+    const phone = "+966577778888";
+    const { total } = await order("ZAD-P20", 1, { phone, customerName: "Huda" });
+    const cancelled = await order("ZAD-P20", 1, { phone, customerName: "Huda" });
+    await changeOrderStatus(db, store, cancelled.id, "cancelled");
+    const { customers, total: found } = await listCustomers(db, { search: "0577778888" });
+    expect(found).toBe(1);
+    expect(customers[0]).toMatchObject({ name: "Huda", orders: 2, lost: 1, spent: total });
+    expect((await getCustomer(db, customers[0]!.id))!.lastOrderAt).toBeInstanceOf(Date);
+    expect((await listOrders(db, { customerId: customers[0]!.id })).total).toBe(2);
+  });
+  it("sorts by amount, not by its digits", async () => {
+    const spent = (await listCustomers(db, { sort: "spent" })).customers.map((c) => c.spent);
+    expect(spent).toEqual([...spent].sort((a, b) => b - a));
+  });
+});
+
+describe("home page", () => {
+  it("shows the newest version whose time has come", async () => {
+    expect(await getHome(db)).toBeNull();
+    await publishHome(db, [{ type: "categories" }]);
+    await publishHome(db, [{ type: "hero" }], new Date(Date.now() + 3_600_000));
+    expect((await getHome(db))!.sections).toEqual([{ type: "categories" }]);
+    const [scheduled, live] = await listHomeVersions(db);
+    expect([scheduled!.scheduled, live!.scheduled]).toEqual([true, false]);
+    expect(await cancelHome(db, live!.id)).toBe(false);
+    await db.update(schema.homeVersions).set({ publishAt: new Date() }).where(eq(schema.homeVersions.id, scheduled!.id));
+    expect((await getHome(db))!.sections).toEqual([{ type: "hero" }]);
+  });
+  it("does not overwrite a draft changed in another window", async () => {
+    expect(await saveSetting(db, "draft", [1], 0)).toBe(1);
+    expect(await saveSetting(db, "draft", [2], 0)).toBeNull();
+    expect(await saveSetting(db, "draft", [2], 1)).toBe(2);
+    expect(await saveSetting(db, "draft", [3], 1)).toBeNull();
+    expect(await saveSetting(db, "draft", [3])).toBe(3);
+  });
+});
+
+describe("quick changes", () => {
+  it("changes all rows or none", async () => {
+    const [a, b] = [await bySku("ZAD-P20"), await bySku("RAN-S1")];
+    expect(await updateVariants(db, [{ id: a.id, price: 14000, stockChange: 1 }, { id: b.id, price: b.price, stockChange: -b.stock - 1 }])).toBe(false);
+    expect(await bySku("ZAD-P20")).toEqual(a);
+    expect(await updateVariants(db, [{ id: a.id, price: 14000, stockChange: 1 }])).toBe(true);
+    expect(await bySku("ZAD-P20")).toMatchObject({ price: 14000, stock: a.stock + 1, sku: a.sku });
+    await updateVariants(db, [{ id: a.id, price: a.price, stockChange: -1 }]);
+  });
+  it("copies a product as hidden and without stock", async () => {
+    const source = (await getProduct(db, { slug: "nura-x2-phone" }))!;
+    const { id } = (await duplicateProduct(db, source.id, "k1"))!;
+    const copy = (await getProduct(db, { id }))!;
+    expect(copy).toMatchObject({ slug: "nura-x2-phone-k1", active: false, name: source.name });
+    expect(copy.variants).toHaveLength(source.variants.length);
+    expect(copy.variants.every((v) => v.stock === 0)).toBe(true);
   });
 });

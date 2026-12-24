@@ -18,7 +18,9 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 | Uploaded pictures | `apps/store/lib/upload.ts`, `apps/store/app/images/` |
 | Search engine data | `apps/store/lib/site.ts`, `apps/store/app/sitemap.ts`, `apps/store/app/robots.ts` |
 | Colours, corners, font | `theme` in `store.config.ts`; themes in `presets/themes.ts` |
-| Home page order and content | `home` in `store.config.ts`; components in `apps/store/components/sections.tsx` |
+| Home page order and content | Admin area, "Home page". Until one is published, `home` in `store.config.ts` is shown. Components: `apps/store/components/sections.tsx` |
+| Admin layout and styles | `apps/store/app/[locale]/admin/layout.tsx`, `admin.css` beside it |
+| Dashboard parts | `apps/store/lib/dashboard.ts`, `apps/store/components/dashboard.tsx` |
 | Other styles | `apps/store/app/globals.css` |
 
 ## Commands
@@ -36,7 +38,9 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 - Money is an integer in the currency's smallest unit. Use `toMinor`, `toMajor` and `formatMoney`; never use floats.
 - Prices include tax. Calculate totals with `calculateTotals`, on the server, from database prices.
 - Stock and orders change only through `placeOrder`, `changeOrderStatus` and `updateVariant`.
-- Every admin page and admin action calls `requireAdmin` first.
+- Every admin page and admin action calls `requireAdmin` first, and so does `/preview`.
+- Staff notes (`staffNote`) must never reach a customer page.
+- Days in reports and schedules follow `country.timeZone`. Convert with `toLocalTime` and `fromLocalTime`.
 - Nothing specific to a country, business or provider goes in `packages/core`, `packages/db` or `apps/store`, except `store.config.ts`.
 - Text the customer sees goes in `packages/locales`, in every language. TypeScript reports missing keys.
 - Use logical CSS properties (`margin-inline`, `text-align: start`), so right-to-left layouts work. A test rejects `left` and `right`.
@@ -54,6 +58,8 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 **Add a theme:** copy one in `presets/themes.ts`, change its colours and add its name to `packages/cli/src/options.js`. Tests check that text is readable.
 
-**Add a home section:** describe it in `HomeSection` in `packages/core/src/types.ts`, then add its component and case in `sections.tsx`.
+**Add a home section:** describe it in `HomeSection` in `packages/core/src/types.ts`, then add its component and case in `sections.tsx`, its rules in `apps/store/lib/home.ts`, and its fields in `home-editor.tsx`.
+
+**Add a dashboard part:** add its name to `widgets` in `lib/dashboard.ts`; TypeScript then asks for its title and component in `dashboard.tsx`. Put queries in `packages/db/src/reports.ts`.
 
 **Add a language:** copy `packages/locales/en.ts`, type it as `Messages`, register it in `packages/locales/index.ts`, and add its code to `locales` in `store.config.ts`. Presets fall back to English for text they do not have.

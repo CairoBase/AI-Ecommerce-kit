@@ -4,6 +4,7 @@ export const sa: CountryPreset = {
   code: "SA",
   name: { ar: "المملكة العربية السعودية", en: "Saudi Arabia" },
   currency: { code: "SAR", decimals: 2 },
+  timeZone: "Asia/Riyadh",
   demoPriceMultiplier: 1,
   tax: {
     name: { ar: "ضريبة القيمة المضافة", en: "VAT" },

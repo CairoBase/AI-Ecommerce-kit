@@ -12,7 +12,7 @@ export default async function NewProductPage({ params }: PageProps<"/[locale]/ad
   return (
     <>
       <h1>{m.admin.newProduct}</h1>
-      <ActionForm action={saveProduct.bind(null, locale, null)} submit={m.admin.save}>
+      <ActionForm className="panel" action={saveProduct.bind(null, locale, null)} submit={m.admin.save}>
         <ProductFields locale={locale} categories={await listCategories(db())} />
         <VariantFields locale={locale} />
       </ActionForm>

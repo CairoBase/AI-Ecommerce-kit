@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { orderStatuses, type Text } from "@kit/core";
+import { orderStatuses, type HomeSection, type Text } from "@kit/core";
 
 // Every money column is an integer in the currency's smallest unit.
 
@@ -63,6 +63,8 @@ export const customers = pgTable("customers", {
   id: uuid().primaryKey().defaultRandom(),
   phone: text().notNull().unique(),
   name: text().notNull(),
+  /** Written by staff. Never shown to the customer. */
+  staffNote: text("staff_note"),
   // Limits guesses on the order tracking page.
   lookups: integer().notNull().default(0),
   lookupsResetAt: timestamp("lookups_reset_at", { withTimezone: true }).notNull().defaultNow(),
@@ -97,9 +99,15 @@ export const orders = pgTable(
     /** Written by the customer for the courier. */
     note: text(),
     trackingNumber: text("tracking_number"),
+    /** Written by staff. Never shown to the customer. */
+    staffNote: text("staff_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("orders_created_idx").on(t.createdAt), index("orders_status_idx").on(t.status)],
+  (t) => [
+    index("orders_created_idx").on(t.createdAt),
+    index("orders_status_idx").on(t.status),
+    index("orders_customer_idx").on(t.customerId),
+  ],
 );
 
 /** When each order reached each status. */
@@ -129,3 +137,21 @@ export const orderItems = pgTable(
   },
   (t) => [index("order_items_order_idx").on(t.orderId)],
 );
+
+/** Published home pages. The newest one whose time has come is live; later ones are scheduled. */
+export const homeVersions = pgTable(
+  "home_versions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    sections: jsonb().$type<HomeSection[]>().notNull(),
+    publishAt: timestamp("publish_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("home_versions_publish_idx").on(t.publishAt)],
+);
+
+/** Small pieces of admin state, such as the home page draft. The revision grows with each save. */
+export const settings = pgTable("settings", {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  revision: integer().notNull().default(1),
+});

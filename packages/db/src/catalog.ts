@@ -49,6 +49,8 @@ export interface ProductFilter {
   lowStock?: boolean;
   onSale?: boolean;
   includeInactive?: boolean;
+  /** Only products hidden from the store. Needs includeInactive. */
+  onlyInactive?: boolean;
   /** Leaves this product out, for "you may also like". */
   excludeId?: string;
   sort?: ProductSort;
@@ -68,6 +70,7 @@ export async function listProducts(db: Db, filter: ProductFilter = {}) {
   const words = normalizeSearch(filter.search ?? "").split(/\s+/).filter(Boolean).slice(0, 8);
   const where = and(
     filter.includeInactive ? undefined : eq(products.active, true),
+    filter.onlyInactive ? eq(products.active, false) : undefined,
     filter.category ? eq(categories.slug, filter.category) : undefined,
     filter.excludeId ? ne(products.id, filter.excludeId) : undefined,
     filter.inStock ? hasVariant(sql`${variants.stock} > 0`) : undefined,
@@ -193,7 +196,7 @@ export async function addVariant(db: Db, productId: string, input: VariantInput)
 export async function updateVariant(
   db: Db,
   id: string,
-  { stockChange, ...input }: Omit<VariantInput, "stock"> & { stockChange: number },
+  { stockChange, ...input }: Partial<Omit<VariantInput, "stock">> & { stockChange: number },
 ) {
   const updated = await db
     .update(variants)
@@ -201,4 +204,49 @@ export async function updateVariant(
     .where(and(eq(variants.id, id), sql`${variants.stock} + ${stockChange} >= 0`))
     .returning({ id: variants.id });
   return updated.length === 1;
+}
+
+/** Changes several prices and stock levels, or none: returns false if any stock would go negative. */
+export async function updateVariants(db: Db, changes: { id: string; price?: number; stockChange: number }[]) {
+  class Conflict extends Error {}
+  try {
+    await db.transaction(async (tx) => {
+      // The same order as in placeOrder, so the two cannot deadlock.
+      for (const { id, ...change } of [...changes].sort((a, b) => (a.id < b.id ? -1 : 1)))
+        if (!(await updateVariant(tx, id, change))) throw new Conflict();
+    });
+    return true;
+  } catch (error) {
+    if (error instanceof Conflict) return false;
+    throw error;
+  }
+}
+
+export async function setProductsActive(db: Db, ids: string[], active: boolean) {
+  if (ids.length > 0) await db.update(products).set({ active }).where(inArray(products.id, ids));
+}
+
+/** Makes a hidden copy with no stock. The suffix keeps its link name and SKUs unique. */
+export function duplicateProduct(db: Db, id: string, suffix: string) {
+  return db.transaction(async (tx) => {
+    const product = await getProduct(tx, { id });
+    if (!product) return null;
+    const { id: _, createdAt, variants: rows, ...copy } = product;
+    const [saved] = await tx.insert(products).values({ ...copy, slug: `${copy.slug.slice(0, 90)}-${suffix}`, active: false }).returning();
+    if (rows.length > 0)
+      await tx.insert(variants).values(
+        rows.map(({ id: _, createdAt, ...v }) => ({ ...v, productId: saved!.id, sku: `${v.sku.slice(0, 54)}-${suffix}`, stock: 0 })),
+      );
+    return saved!;
+  });
+}
+
+/** Saves a picture that belongs to no product, such as one on the home page, and returns its link. */
+export async function addImage(db: Db, image: ImageInput): Promise<string> {
+  return (await saveImage(db, null, image))!;
+}
+
+export async function countVisible(db: Db, slugs: string[]): Promise<number> {
+  const [row] = await db.select({ total: count() }).from(products).where(and(eq(products.active, true), inArray(products.slug, slugs)));
+  return row!.total;
 }

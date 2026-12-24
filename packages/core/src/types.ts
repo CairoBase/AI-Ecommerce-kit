@@ -47,10 +47,11 @@ export interface Theme {
 
 /** Parts of the home page. Each type has a component in apps/store/components/sections.tsx. */
 export type HomeSection =
-  | { type: "hero"; title?: Text; text?: Text }
-  | { type: "categories" }
-  | { type: "products"; title?: Text; category?: string; sale?: boolean; limit?: number }
-  | { type: "banner"; title: Text; text?: Text; link?: { href: string; label: Text } };
+  | { type: "hero"; hidden?: boolean; title?: Text; text?: Text; image?: string }
+  | { type: "categories"; hidden?: boolean }
+  | { type: "products"; hidden?: boolean; title?: Text; category?: string; sale?: boolean; limit?: number }
+  /** Links starting with "/" get the visitor's language added: "/c/audio" becomes "/ar/c/audio". */
+  | { type: "banner"; hidden?: boolean; title: Text; text?: Text; image?: string; link?: { href: string; label: Text } };
 
 export interface Region {
   code: string;
@@ -61,6 +62,8 @@ export interface CountryPreset {
   code: string;
   name: Text;
   currency: Currency;
+  /** IANA name, such as "Asia/Riyadh". Reports and schedules use it. */
+  timeZone: string;
   /** Turns the demo catalogue's riyal prices into believable local ones. Not an exchange rate. */
   demoPriceMultiplier: number;
   tax: {

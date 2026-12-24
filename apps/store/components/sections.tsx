@@ -14,8 +14,7 @@ type Section<T extends HomeSection["type"]> = Extract<HomeSection, { type: T }>;
 
 async function Hero({ section, locale }: { section: Section<"hero">; locale: string }) {
   const { m, t, taxName } = i18n(locale);
-  const { products } = await listProducts(db(), { inStock: true, limit: 1 });
-  const featured = products[0];
+  const featured = section.image ? undefined : (await listProducts(db(), { inStock: true, limit: 1 })).products[0];
   return (
     <section className="hero">
       <div>
@@ -23,6 +22,7 @@ async function Hero({ section, locale }: { section: Section<"hero">; locale: str
         <p>{section.text ? t(section.text) : fill(m.intro, { tax: taxName })}</p>
         <Link className="button" href={`/${locale}/search`}>{m.continueShopping}</Link>
       </div>
+      {section.image && <ProductImage src={section.image} sizes="(min-width: 800px) 28rem, 90vw" first />}
       {featured && (
         <Link href={`/${locale}/product/${featured.slug}`} className="featured">
           <ProductImage src={featured.imageUrl} sizes="12rem" first />
@@ -53,21 +53,32 @@ async function Products({ section, locale }: { section: Section<"products">; loc
   );
 }
 
+/** Adds the language to links inside the store, unless they already have one. */
+function localHref(href: string, locale: string) {
+  const inside = href.startsWith("/") && !store.locales.includes(href.split(/[/?#]/)[1] ?? "");
+  return inside ? `/${locale}${href}` : href;
+}
+
 function Banner({ section, locale }: { section: Section<"banner">; locale: string }) {
   const { t } = i18n(locale);
   return (
     <section className="banner">
+      {section.image && <ProductImage src={section.image} sizes="(min-width: 800px) 20rem, 90vw" />}
       <div>
         <h2>{t(section.title)}</h2>
         {section.text && <p>{t(section.text)}</p>}
       </div>
-      {section.link && <a className="button" href={section.link.href}>{t(section.link.label)}</a>}
+      {section.link && <a className="button" href={localHref(section.link.href, locale)}>{t(section.link.label)}</a>}
     </section>
   );
 }
 
-/** To add a section type, describe it in HomeSection (packages/core/src/types.ts) and add its case here. */
-export function HomeSectionView({ section, locale }: { section: HomeSection; locale: string }): ReactNode {
+export function HomeSections({ sections, locale }: { sections: HomeSection[]; locale: string }) {
+  return sections.map((section, index) => !section.hidden && <HomeSectionView key={index} section={section} locale={locale} />);
+}
+
+/** To add a section type: describe it in HomeSection, add its case here, and its fields in lib/home.ts and home-editor.tsx. */
+function HomeSectionView({ section, locale }: { section: HomeSection; locale: string }): ReactNode {
   switch (section.type) {
     case "hero":
       return <Hero section={section} locale={locale} />;
@@ -77,5 +88,8 @@ export function HomeSectionView({ section, locale }: { section: HomeSection; loc
       return <Products section={section} locale={locale} />;
     case "banner":
       return <Banner section={section} locale={locale} />;
+    default:
+      // A saved home page can still contain a type that was later removed.
+      return null;
   }
 }

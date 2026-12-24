@@ -7,7 +7,7 @@ export interface StoreConfig {
   locales: string[];
   defaultLocale: string;
   theme: Theme;
-  /** The home page, from top to bottom. */
+  /** The home page, from top to bottom, until one is published from the admin area. */
   home: HomeSection[];
   payments: PaymentProvider[];
   shipping: ShippingProvider;

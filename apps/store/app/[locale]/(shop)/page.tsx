@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { HomeSectionView } from "@/components/sections";
+import { HomeSections } from "@/components/sections";
+import { liveSections } from "@/lib/home";
 import { pageI18n } from "@/lib/i18n";
 import { alternates } from "@/lib/site";
-import store from "@/store.config";
 
 // Built on the first visit, then served from the cache. Admin changes refresh it at once.
 export const revalidate = 300;
@@ -14,5 +14,5 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">): Prom
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const { locale } = await pageI18n(params);
-  return store.home.map((section, index) => <HomeSectionView key={index} section={section} locale={locale} />);
+  return <HomeSections sections={await liveSections()} locale={locale} />;
 }

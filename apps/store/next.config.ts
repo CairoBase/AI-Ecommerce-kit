@@ -25,6 +25,8 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "same-origin" },
         ],
       },
+      // The home page editor shows its preview in a frame.
+      { source: "/:locale/preview", headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }] },
     ];
   },
 };

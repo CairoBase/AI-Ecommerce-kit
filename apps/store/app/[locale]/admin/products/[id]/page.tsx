@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { getProduct, listCategories } from "@kit/db";
 import { ActionForm } from "@/components/action-form";
 import { ProductFields, VariantFields } from "@/components/admin-fields";
-import { saveProduct, saveVariant } from "@/lib/admin-actions";
+import { copyProduct, saveProduct, saveVariant } from "@/lib/admin-actions";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { pageI18n } from "@/lib/i18n";
@@ -16,8 +17,14 @@ export default async function EditProductPage({ params }: PageProps<"/[locale]/a
   if (!product) notFound();
   return (
     <>
-      <h1>{t(product.name)}</h1>
-      <ActionForm action={saveProduct.bind(null, locale, product.id)} submit={m.admin.save} success={m.admin.saved}>
+      <div className="head">
+        <h1>{t(product.name)}</h1>
+        <div className="bar">
+          {product.active && <Link className="button quiet small" href={`/${locale}/product/${product.slug}`}>{m.admin.viewInStore}</Link>}
+          <ActionForm action={copyProduct.bind(null, locale, product.id)} submit={m.admin.duplicateProduct} buttonClass="button quiet small" />
+        </div>
+      </div>
+      <ActionForm className="panel" action={saveProduct.bind(null, locale, product.id)} submit={m.admin.save} success={m.admin.saved}>
         <ProductFields locale={locale} categories={await listCategories(db())} product={product} />
       </ActionForm>
       <h2>{m.admin.variants}</h2>

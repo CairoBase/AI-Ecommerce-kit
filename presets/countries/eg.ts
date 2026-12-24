@@ -4,6 +4,7 @@ export const eg: CountryPreset = {
   code: "EG",
   name: { ar: "مصر", en: "Egypt" },
   currency: { code: "EGP", decimals: 2 },
+  timeZone: "Africa/Cairo",
   demoPriceMultiplier: 13,
   tax: {
     name: { ar: "ضريبة القيمة المضافة", en: "VAT" },

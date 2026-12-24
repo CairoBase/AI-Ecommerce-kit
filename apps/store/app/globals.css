@@ -30,7 +30,6 @@ main.wrap { flex: 1; padding-block: 1.5rem 4rem; }
 .notice { color: var(--on-bar); background: var(--bar); font-size: 0.875rem; }
 .notice ul { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.75rem; padding: 0.4rem 0; margin-block: 0; }
 .site-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding-block: 1rem; border-bottom: 1px solid var(--line); }
-.admin-header { justify-content: space-between; }
 .site-header form { flex: 1 1 14rem; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; }
 .site-header nav a { text-decoration: none; padding-block: 0.5rem; }
@@ -71,6 +70,9 @@ main.wrap { flex: 1; padding-block: 1.5rem 4rem; }
 .products h2 { margin: 0 0 1rem; font-size: 1.4rem; }
 .banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-block: 2.5rem; padding: clamp(1.25rem, 3.5vw, 2.5rem); background: var(--panel); border-radius: calc(var(--radius) * 2); }
 .banner h2, .banner p { margin: 0; }
+.banner > div { flex: 1 1 14rem; }
+.banner > img { width: min(20rem, 100%); height: auto; border-radius: var(--radius); }
+.hero > img { width: 100%; height: auto; max-height: 22rem; object-fit: contain; }
 
 .toolbar, .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
 .toolbar { justify-content: space-between; margin-bottom: 1.5rem; }
@@ -160,10 +162,6 @@ th { color: var(--muted); font-weight: 400; }
 .panel { padding-block: 1.25rem; border-top: 1px solid var(--line); }
 .narrow { max-width: 22rem; }
 .narrow label { margin-bottom: 1rem; }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin-bottom: 1.75rem; }
-.stats > * { padding: 1rem 1.25rem; text-decoration: none; background: var(--panel); border-radius: var(--radius); }
-.stats a:hover { background: var(--panel-hover); }
-.stats b { display: block; font-size: 1.4rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .search { display: flex; gap: 0.75rem; max-width: 32rem; margin-bottom: 1rem; }
 .status { display: inline-block; padding: 0.1rem 0.65rem; font-size: 0.9rem; border-radius: 1rem; background: var(--panel); }
 .status.pending { color: #6d3b00; background: #fdebc8; }

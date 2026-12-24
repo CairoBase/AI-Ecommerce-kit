@@ -138,7 +138,7 @@ export async function findOrder(db: Db, number: number, phone: string): Promise<
 /** One page of orders, newest first. Searches the order number, phone and customer name. */
 export async function listOrders(
   db: Db,
-  filter: { status?: OrderStatus; search?: string; limit?: number; offset?: number } = {},
+  filter: { status?: OrderStatus; customerId?: string; search?: string; limit?: number; offset?: number } = {},
 ) {
   const term = latinDigits(filter.search ?? "").trim();
   // Phones are stored internationally, so "055..." has to match "+96655...".
@@ -146,6 +146,7 @@ export async function listOrders(
   const isNumber = /^\d+$/.test(digits);
   const where = and(
     filter.status ? eq(orders.status, filter.status) : undefined,
+    filter.customerId ? eq(orders.customerId, filter.customerId) : undefined,
     term
       ? or(
           ilike(orders.customerName, `%${term.replace(/[\\%_]/g, "\\$&")}%`),
@@ -171,6 +172,10 @@ export async function orderSummary(db: Db) {
     byStatus: Object.fromEntries(counts.map((c) => [c.status, c.total])) as Partial<Record<OrderStatus, number>>,
     deliveredLast30Days: Number(delivered?.total ?? 0),
   };
+}
+
+export async function saveOrderNote(db: Db, id: string, staffNote: string | null) {
+  await db.update(orders).set({ staffNote }).where(eq(orders.id, id));
 }
 
 export function changeOrderStatus(
