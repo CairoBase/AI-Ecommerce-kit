@@ -5,4 +5,5 @@ export * from "./customers";
 export * from "./orders";
 export * from "./reports";
 export * from "./seed";
+export * from "./visits";
 export * as schema from "./schema";

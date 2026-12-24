@@ -24,7 +24,7 @@ For Egypt, use `--country eg`. Leave out `--yes` to be asked instead.
 
 - **Fast:** home, category and product pages are cached and refresh when you edit a product. Uploaded pictures are resized for each screen.
 - **Flexible:** choose a theme (`emerald`, `cobalt` or `night`) and arrange the home page in the admin area, with a live preview, scheduling and version history.
-- **Admin area:** sales dashboard, customer profiles, bulk order and stock changes, CSV export, instant search with Ctrl+K, and dark mode.
+- **Admin area:** a dashboard you arrange by dragging, sales and search reports, customer profiles, bulk order and stock changes, CSV export, instant search with Ctrl+K, and dark mode.
 - **Right-to-left:** one stylesheet serves Arabic and English, and a test rejects styles that only work in one direction.
 
 ## Let us run your store

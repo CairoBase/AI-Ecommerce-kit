@@ -10,6 +10,7 @@ import {
   addImage,
   addVariant,
   cancelHome,
+  changeSetting,
   changeOrderStatus,
   createCategory,
   createProduct,
@@ -32,7 +33,7 @@ import {
 import store from "@/store.config";
 import type { FormState } from "./actions";
 import { requireAdmin, signIn, signOut } from "./auth";
-import { DASHBOARD, NOTE, widgets } from "./dashboard";
+import { DASHBOARD, LINKS, MAX_WIDGETS, NOTE, periods, sizes, TASKS, widgets, type Placed, type SavedLink, type Task } from "./dashboard";
 import { db } from "./db";
 import { DRAFT, isComplete, parseSections, type HomeDraft } from "./home";
 import { fill, i18n } from "./i18n";
@@ -315,13 +316,59 @@ export async function noteDashboard(locale: string, _: FormState, form: FormData
   return { ok: true };
 }
 
-/** Saves which dashboard parts are shown, in order. */
-export async function arrangeDashboard(locale: string, _: FormState, form: FormData): Promise<FormState> {
+const layout = z
+  .array(z.object({ id: z.string().min(1).max(50), type: z.enum(widgets), size: z.enum(sizes), days: z.literal(periods).optional() }))
+  .max(MAX_WIDGETS);
+
+/** Saves the dashboard's widgets, in order. Null brings back the standard ones. */
+export async function saveDashboard(locale: string, input: Placed[] | null) {
   const { locale: known } = i18n(locale);
   await requireAdmin(known);
-  await saveSetting(db(), DASHBOARD, [...new Set(z.array(z.enum(widgets)).parse(form.getAll("widget")))]);
+  await saveSetting(db(), DASHBOARD, input === null ? "standard" : layout.parse(input));
+  revalidatePath(`/${known}/admin`);
+}
+
+const MAX_ITEMS = 100;
+const taskChange = z.discriminatedUnion("do", [
+  z.object({ do: z.literal("add"), text: z.string().trim().min(1).max(200) }),
+  z.object({ do: z.literal("mark"), id: z.string(), done: z.boolean() }),
+  z.object({ do: z.literal("remove"), id: z.string() }),
+  z.object({ do: z.literal("clear") }),
+]);
+
+export async function changeTasks(locale: string, input: z.infer<typeof taskChange>) {
+  const { locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const change = taskChange.parse(input);
+  const id = randomUUID();
+  await changeSetting<Task[]>(db(), TASKS, [], (tasks) => {
+    if (change.do === "add") return tasks.length < MAX_ITEMS ? [...tasks, { id, text: change.text, done: false }] : tasks;
+    if (change.do === "mark") return tasks.map((task) => (task.id === change.id ? { ...task, done: change.done } : task));
+    return tasks.filter((task) => (change.do === "clear" ? !task.done : task.id !== change.id));
+  });
+  revalidatePath(`/${known}/admin`);
+}
+
+export async function addLink(locale: string, _: FormState, form: FormData): Promise<FormState> {
+  const { m, locale: known } = i18n(locale);
+  await requireAdmin(known);
+  const read = reader(form, known);
+  const link = {
+    id: randomUUID(),
+    label: read.require("label", m.admin.linkName, (v) => v !== "" && v.length <= 60),
+    href: read.require("href", m.admin.linkAddress, (v) => v.length <= 500 && /^(https:\/\/|\/(?![/\\]))\S*$/.test(v)),
+  };
+  if (read.problems.length > 0) return read.error();
+  await changeSetting<SavedLink[]>(db(), LINKS, [], (links) => (links.length < MAX_ITEMS ? [...links, link] : links));
   revalidatePath(`/${known}/admin`);
   return { ok: true };
+}
+
+export async function removeLink(locale: string, id: string) {
+  const { locale: known } = i18n(locale);
+  await requireAdmin(known);
+  await changeSetting<SavedLink[]>(db(), LINKS, [], (links) => links.filter((link) => link.id !== id));
+  revalidatePath(`/${known}/admin`);
 }
 
 export async function setAdminTheme(locale: string, form: FormData) {

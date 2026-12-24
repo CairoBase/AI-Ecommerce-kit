@@ -39,6 +39,7 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 - Prices include tax. Calculate totals with `calculateTotals`, on the server, from database prices.
 - Stock and orders change only through `placeOrder`, `changeOrderStatus` and `updateVariant`.
 - Every admin page and admin action calls `requireAdmin` first, and so does `/preview`.
+- Search and funnel counts (`packages/db/src/visits.ts`) never store who the visitor is. Keep it that way.
 - Staff notes (`staffNote`) must never reach a customer page.
 - Days in reports and schedules follow `country.timeZone`. Convert with `toLocalTime` and `fromLocalTime`.
 - Nothing specific to a country, business or provider goes in `packages/core`, `packages/db` or `apps/store`, except `store.config.ts`.
@@ -60,6 +61,6 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 
 **Add a home section:** describe it in `HomeSection` in `packages/core/src/types.ts`, then add its component and case in `sections.tsx`, its rules in `apps/store/lib/home.ts`, and its fields in `home-editor.tsx`.
 
-**Add a dashboard part:** add its name to `widgets` in `lib/dashboard.ts`; TypeScript then asks for its title and component in `dashboard.tsx`. Put queries in `packages/db/src/reports.ts`.
+**Add a dashboard part:** add its name to `widgets` in `lib/dashboard.ts`; TypeScript then asks for its group and size there, its title and component in `dashboard.tsx`, and its `hints` text. Put queries in `packages/db/src/reports.ts`.
 
 **Add a language:** copy `packages/locales/en.ts`, type it as `Messages`, register it in `packages/locales/index.ts`, and add its code to `locales` in `store.config.ts`. Presets fall back to English for text they do not have.

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { listCategories, productSorts } from "@kit/db";
+import { after, userAgent } from "next/server";
+import { listCategories, productSorts, recordSearch } from "@kit/db";
 import { Catalog, type CatalogQuery } from "@/components/catalog";
 import { pageNumber } from "@/components/pagination";
+import { isAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fill, pageI18n } from "@/lib/i18n";
+import store from "@/store.config";
 
 type Props = PageProps<"/[locale]/search">;
 
@@ -30,5 +34,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function SearchPage(props: Props) {
-  return <Catalog {...await read(props)} />;
+  const found = await read(props);
+  const { q, category, sort, stock, page } = found.query;
+  // Counts new searches by customers, not their filters and further pages.
+  const counts = q && !category && !sort && !stock && page === 1 && !userAgent({ headers: await headers() }).isBot && !(await isAdmin());
+  const record = (total: number) =>
+    after(() => recordSearch(db(), store.country.timeZone, q!, total).catch((error) => console.error("Could not count a search", error)));
+  return <Catalog {...found} onTotal={counts ? record : undefined} />;
 }

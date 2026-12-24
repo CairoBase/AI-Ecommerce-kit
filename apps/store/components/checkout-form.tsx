@@ -27,6 +27,10 @@ export function CheckoutForm(props: {
     if (state.fields?.length) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [state]);
 
+  useEffect(() => {
+    fetch(`/${props.locale}/checkout/started`, { method: "POST", keepalive: true }).catch(() => {});
+  }, [props.locale]);
+
   const payment = payments.find((p) => p.id === paymentId)!;
   const quote = region ? shipping.quote({ regionCode: region, subtotal: props.subtotal }) : null;
   const totals =

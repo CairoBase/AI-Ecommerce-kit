@@ -62,3 +62,13 @@ export async function cancelHome(db: Db, id: string) {
     .returning({ id: homeVersions.id });
   return removed.length === 1;
 }
+
+/** Reads a value, changes it and saves it, trying again when another window saved in between. */
+export async function changeSetting<T>(db: Db, key: string, initial: T, change: (value: T) => T): Promise<T> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const saved = await getSetting<T>(db, key);
+    const next = change(saved?.value ?? initial);
+    if ((await saveSetting(db, key, next, saved?.revision ?? 0)) !== null) return next;
+  }
+  throw new Error(`"${key}" keeps changing`);
+}

@@ -46,9 +46,44 @@ kbd { padding: 0 0.4rem; font: inherit; font-size: 0.75rem; background: var(--pa
 .bar + .message, .admin .message:empty { min-height: 0; margin: 0; }
 .button.small { min-height: 2.3rem; padding: 0.25rem 0.9rem; }
 
-.dashboard { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
-.dashboard .box { margin: 0; height: 100%; }
-.wide { grid-column: 1 / -1; }
+.dashboard { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; }
+.widget { display: flex; flex-direction: column; grid-column: span 3; min-width: 0; border-radius: calc(var(--radius) * 1.25); }
+.widget.small { grid-column: span 2; }
+.widget.wide { grid-column: 1 / -1; }
+.widget .box { flex: 1; margin: 0; }
+.widget h2 small { display: inline; font-weight: 400; }
+.widget h3 { margin: 0; font-size: 0.95rem; color: var(--muted); }
+/* The launch checklist disappears once everything on it is done. */
+.dashboard:not(.editing) .widget:empty { display: none; }
+.editing .widget { padding: 0.5rem; background: var(--panel-hover); }
+/* Otherwise links and text fields inside a widget can catch the drop. */
+.dragging .box, .dragging .box * { pointer-events: none; }
+.widget.dragged { opacity: 0.4; }
+.widget.target { outline: 3px solid var(--accent); }
+.widget-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-block-end: 0.5rem; }
+.widget-tools :is(button, select) { width: auto; min-height: 2rem; padding: 0.1rem 0.55rem; font: inherit; font-size: 0.85rem; color: inherit; background: var(--paper); border: 1px solid var(--field); border-radius: 4px; cursor: pointer; }
+.widget-tools button:disabled { opacity: 0.4; cursor: not-allowed; }
+.handle { flex: 1 1 8rem; padding-block: 0.2rem; font-weight: 700; cursor: grab; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 0.75rem 2rem; margin-block-end: 0.5rem; }
+.launch { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; margin-block-end: 0.5rem; }
+.launch a { padding: 0.7rem; text-align: center; text-decoration: none; background: var(--panel); border-radius: var(--radius); }
+.launch a:hover { background: var(--panel-hover); }
+.add-row { display: flex; gap: 0.5rem; margin-block-start: 0.5rem; }
+.add-row input { min-height: 2.3rem; padding-block: 0.2rem; }
+.add-row .button { flex: none; }
+.stack { display: grid; gap: 0.75rem; justify-items: start; padding-block-start: 0.75rem; }
+.stack label { width: 100%; }
+.remove { min-width: 2rem; min-height: 2rem; font: inherit; font-size: 1.2rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+.remove:hover { color: var(--sale); background: var(--panel); }
+.picker { width: min(44rem, 100% - 2rem); padding: 1.25rem; }
+.picker .head { align-items: center; margin-block: 0 0.75rem; }
+.picker .head h2 { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block: 0.9rem; }
+.chips button { padding: 0.25rem 0.9rem; font: inherit; color: inherit; background: none; border: 1px solid var(--field); border-radius: 1.5rem; cursor: pointer; }
+.chips [aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 0.6rem; }
+.offers button { display: flex; flex-direction: column; padding: 0.9rem; font: inherit; text-align: start; color: inherit; background: none; border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.offers button:hover { background: var(--panel); border-color: var(--accent); }
 .kpis { display: flex; flex-wrap: wrap; gap: 1rem; }
 .kpis > div { flex: 1 1 10rem; padding: 1rem 1.25rem; background: var(--paper); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.25); }
 .kpis dt { color: var(--muted); }
@@ -95,6 +130,7 @@ summary { cursor: pointer; }
   .editor-preview { position: sticky; inset-block-start: 1rem; }
 }
 
+@media (max-width: 1200px) { .widget.small { grid-column: span 3; } }
 @media (max-width: 860px) {
   .admin { display: block; }
   .sidebar { position: static; height: auto; gap: 0.75rem; padding: 0.9rem 1rem; border-inline-end: 0; border-block-end: 1px solid var(--line); }
@@ -103,5 +139,6 @@ summary { cursor: pointer; }
   .sidebar-end { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: 0; }
   .search-button kbd { display: none; }
   .dashboard { grid-template-columns: minmax(0, 1fr); }
+  .widget, .widget.small { grid-column: 1; }
 }
 @media print { .sidebar, .no-print { display: none; } .admin { display: block; background: none; } .admin main { padding: 0; } }

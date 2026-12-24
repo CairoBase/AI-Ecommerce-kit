@@ -17,7 +17,13 @@ export interface CatalogQuery {
 }
 
 /** A list of products with sorting, filters and pages. All of these lead to the search page. */
-export async function Catalog({ locale, title, query }: { locale: string; title: string; query: CatalogQuery }) {
+export async function Catalog({ locale, title, query, onTotal }: {
+  locale: string;
+  title: string;
+  query: CatalogQuery;
+  /** Told how many products match. */
+  onTotal?: (total: number) => void;
+}) {
   const { m } = i18n(locale);
   const { category, q, sort = "newest", stock, page = 1 } = query;
   const { products, total } = await listProducts(db(), {
@@ -28,6 +34,7 @@ export async function Catalog({ locale, title, query }: { locale: string; title:
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
   });
+  onTotal?.(total);
   const path = `/${locale}/search`;
   return (
     <>

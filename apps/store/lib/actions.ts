@@ -8,6 +8,7 @@ import { findOrder, getCartLines, placeOrder } from "@kit/db";
 import store from "@/store.config";
 import { readCart, writeCart } from "./cart";
 import { db } from "./db";
+import { reachStep } from "./funnel";
 import { i18n } from "./i18n";
 
 export interface FormState {
@@ -25,10 +26,12 @@ export async function addToCart(_: FormState, form: FormData): Promise<FormState
   const variantId = z.uuid().parse(form.get("variantId"));
   const add = quantity.parse(form.get("quantity"));
   const cart = await readCart();
+  const wasEmpty = cart.length === 0;
   const line = cart.find((i) => i.variantId === variantId);
   if (line) line.quantity = Math.min(MAX_QUANTITY, line.quantity + add);
   else if (cart.length < MAX_CART_LINES && add > 0) cart.push({ variantId, quantity: add });
   await writeCart(cart);
+  if (wasEmpty && cart.length > 0) await reachStep("cart");
   return { ok: true };
 }
 
@@ -89,6 +92,7 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
   }
   refreshProducts(slugs);
   await writeCart([]);
+  await reachStep("order");
   redirect(`/${locale}/order/${orderId}`);
 }
 

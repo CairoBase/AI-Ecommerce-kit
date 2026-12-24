@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, customType, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { orderStatuses, type HomeSection, type Text } from "@kit/core";
 
 // Every money column is an integer in the currency's smallest unit.
@@ -155,3 +155,30 @@ export const settings = pgTable("settings", {
   value: jsonb().notNull(),
   revision: integer().notNull().default(1),
 });
+
+/** What customers searched for each day. Holds nothing about who searched. */
+export const searchTerms = pgTable(
+  "search_terms",
+  {
+    day: date().notNull(),
+    /** Normalized, so spelling variants count together. */
+    term: text().notNull(),
+    /** As last typed, for display. */
+    label: text().notNull(),
+    searches: integer().notNull().default(1),
+    /** Products found the last time. */
+    results: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.term] })],
+);
+
+/** How many carts reached each step of buying, per day. */
+export const funnelCounts = pgTable(
+  "funnel_counts",
+  {
+    day: date().notNull(),
+    step: text().$type<"cart" | "checkout" | "order">().notNull(),
+    total: integer().notNull().default(1),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.step] })],
+);

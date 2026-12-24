@@ -6,9 +6,10 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { defineStore, type CountryPreset, type StoreConfig } from "@kit/core";
 import {
-  cancelHome, changeOrderStatus, connect, createProduct, deleteCategory, duplicateProduct, findOrder, getCustomer, getHome, getImage, getOrder, getProduct, listCategories, listOrders,
-  listCustomers, listHomeVersions, listProducts, orderSummary, placeOrder, publishHome, salesByRegion, salesReport, saveSetting, schema, seedDemo,
-  topProducts, updateProduct, updateVariant, updateVariants, type Db,
+  cancelHome, changeOrderStatus, changeSetting, connect, countStep, createProduct, deleteCategory, duplicateProduct, findOrder, funnelReport,
+  getCustomer, getHome, getImage, getOrder, getProduct, getSetting, listCategories, listOrders,
+  listCustomers, listHomeVersions, listProducts, orderSummary, placeOrder, publishHome, recordSearch, salesByRegion, salesReport, saveSetting, schema, seedDemo,
+  topProducts, topSearches, updateProduct, updateVariant, updateVariants, type Db,
 } from "@kit/db";
 import { migrationsFolder, runMigrations } from "@kit/db/migrate";
 import { cod } from "@kit/payments/cod";
@@ -337,5 +338,34 @@ describe("quick changes", () => {
     expect(copy).toMatchObject({ slug: "nura-x2-phone-k1", active: false, name: source.name });
     expect(copy.variants).toHaveLength(source.variants.length);
     expect(copy.variants.every((v) => v.stock === 0)).toBe(true);
+  });
+});
+
+describe("visits", () => {
+  const timeZone = "Asia/Riyadh";
+  const period = { days: 7, timeZone };
+  it("counts spelling variants together and lists searches that found nothing", async () => {
+    await recordSearch(db, timeZone, "ساعة", 1);
+    await recordSearch(db, timeZone, " ساعه ", 1);
+    await recordSearch(db, timeZone, "Camera", 0);
+    expect(await topSearches(db, period)).toMatchObject([{ label: "ساعه", searches: 2, results: 1 }, { label: "Camera", searches: 1, results: 0 }]);
+    expect((await topSearches(db, period, { empty: true })).map((s) => s.label)).toEqual(["Camera"]);
+    // Once the product is sold, the term is no longer missing.
+    await recordSearch(db, timeZone, "camera", 3);
+    expect(await topSearches(db, period, { empty: true })).toEqual([]);
+  });
+  it("does not keep contact details", async () => {
+    const before = await db.$count(schema.searchTerms);
+    for (const private_ of ["mona@example.com", "0501234567", "٠٥٠ ١٢٣ ٤٥٦٧", "a", ""]) await recordSearch(db, timeZone, private_, 0);
+    expect(await db.$count(schema.searchTerms)).toBe(before);
+  });
+  it("adds up steps within the period", async () => {
+    for (const step of ["cart", "cart", "checkout"] as const) await countStep(db, timeZone, step);
+    await db.insert(schema.funnelCounts).values({ day: "2020-01-01", step: "cart", total: 50 });
+    expect(await funnelReport(db, period)).toEqual({ cart: 2, checkout: 1, order: 0 });
+  });
+  it("keeps both changes when two windows save together", async () => {
+    await Promise.all(["a", "b"].map((item) => changeSetting<string[]>(db, "list", [], (list) => [...list, item])));
+    expect((await getSetting<string[]>(db, "list"))!.value.sort()).toEqual(["a", "b"]);
   });
 });
