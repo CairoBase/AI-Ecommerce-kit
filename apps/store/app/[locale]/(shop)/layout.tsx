@@ -1,13 +1,12 @@
 import Form from "next/form";
 import Link from "next/link";
+import { CartCount } from "@/components/cart-count";
 import { LanguageLink } from "@/components/language-link";
-import { readCart } from "@/lib/cart";
 import { fill, i18n } from "@/lib/i18n";
 import store from "@/store.config";
 
 export default async function ShopLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale, m, t, money } = i18n((await params).locale);
-  const count = (await readCart()).reduce((sum, item) => sum + item.quantity, 0);
   return (
     <>
       <div className="notice">
@@ -18,7 +17,7 @@ export default async function ShopLayout({ children, params }: LayoutProps<"/[lo
       </div>
       <header className="wrap site-header">
         <Link href={`/${locale}`} className="logo">{t(store.name)}</Link>
-        <Form action={`/${locale}`} role="search">
+        <Form action={`/${locale}/search`} role="search">
           <input type="search" name="q" aria-label={m.search} placeholder={m.searchPlaceholder} maxLength={80} />
         </Form>
         <nav>
@@ -27,7 +26,7 @@ export default async function ShopLayout({ children, params }: LayoutProps<"/[lo
           ))}
           <Link href={`/${locale}/track`}>{m.trackOrder}</Link>
           <Link href={`/${locale}/cart`}>
-            {m.cart} <span className="count">{count}</span>
+            {m.cart} <CartCount />
           </Link>
         </nav>
       </header>

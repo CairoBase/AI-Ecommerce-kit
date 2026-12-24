@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listCategories(db()),
     listProducts(db(), { limit: Math.floor(MAX / store.locales.length) }),
   ]);
-  const pages = ["", ...categories.map((c) => `?category=${c.slug}`), ...products.map((p) => `/product/${p.slug}`)];
+  const pages = ["", ...categories.map((c) => `/c/${c.slug}`), ...products.map((p) => `/product/${p.slug}`)];
   return pages.flatMap((page) =>
     store.locales.map((locale) => ({
       url: `${siteUrl()}/${locale}${page}`,

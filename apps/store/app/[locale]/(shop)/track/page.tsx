@@ -4,6 +4,8 @@ import { trackOrder } from "@/lib/actions";
 import { pageI18n } from "@/lib/i18n";
 import store from "@/store.config";
 
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/track">): Promise<Metadata> {
   return { title: (await pageI18n(params)).m.trackOrder };
 }

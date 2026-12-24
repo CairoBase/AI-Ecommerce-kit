@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { themes } from "@kit/presets/themes";
 // @ts-expect-error plain JavaScript
 import { createStore, packageName } from "../src/create.js";
 // @ts-expect-error plain JavaScript
-import { parseOptions } from "../src/options.js";
+import { parseOptions, themes as offered } from "../src/options.js";
 // @ts-expect-error plain JavaScript
 import { buildTemplate } from "../src/template.js";
 
@@ -58,6 +59,11 @@ describe("createStore", () => {
     expect(files).toContain("LICENSE");
   });
 
+  it("sets the theme, and offers every theme there is", () => {
+    expect(Object.keys(offered)).toEqual(Object.keys(themes));
+    expect(create({ theme: "night" }).read("apps/store/store.config.ts")).toContain("theme: themes.night,");
+  });
+
   it("sets one language", () => {
     const english = create({ languages: ["en"] });
     expect(english.files).not.toContain("packages/locales/ar.ts");
@@ -92,6 +98,7 @@ describe("options", () => {
   });
   it("explains what is available", () => {
     expect(() => parseOptions(["--country", "fr"])).toThrow(/sa \(Saudi Arabia\), eg \(Egypt\)/);
+    expect(() => parseOptions(["--theme", "pink"])).toThrow(/Available: emerald/);
     expect(() => parseOptions(["--lang", "xx"])).toThrow(/Available/);
     expect(() => parseOptions(["--country", "constructor"])).toThrow(/Unknown/);
     expect(() => parseOptions(["a", "b"])).toThrow(/one folder/);

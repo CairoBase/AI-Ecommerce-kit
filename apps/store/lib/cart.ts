@@ -24,6 +24,10 @@ export async function readCart(): Promise<CartItem[]> {
 
 export async function writeCart(items: CartItem[]) {
   const jar = await cookies();
+  // Readable in the browser, so pages can be cached and still show the number of items.
+  const count = items.reduce((sum, i) => sum + i.quantity, 0);
+  if (count === 0) jar.delete("cart-count");
+  else jar.set("cart-count", String(count), { sameSite: "lax", maxAge: 60 * 60 * 24 * 30, path: "/" });
   if (items.length === 0) jar.delete("cart");
   else {
     // Kept short: browsers drop cookies over 4 KB, and a full cart must fit.

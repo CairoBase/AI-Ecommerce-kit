@@ -12,6 +12,7 @@ import {
 import { migrationsFolder, runMigrations } from "@kit/db/migrate";
 import { cod } from "@kit/payments/cod";
 import { electronics } from "@kit/presets/businesses/electronics";
+import { themes } from "@kit/presets/themes";
 import { flatRate } from "@kit/shipping/flat-rate";
 
 // A made-up country, so these tests pass whichever countries are installed.
@@ -33,6 +34,8 @@ const store: StoreConfig = defineStore({
   business: electronics,
   locales: ["ar", "en"],
   defaultLocale: "ar",
+  theme: themes.emerald,
+  home: [],
   payments: [cod({ fee: 1500, maxTotal: 500000 })],
   shipping: flatRate({ price: 2500, regions: { "UNSERVED": null } }),
 });
@@ -211,6 +214,7 @@ describe("catalog", () => {
     const powerbank = (await slugs({ search: "ZAD-P20" }))[0];
     expect(await slugs({ inStock: true })).not.toContain(powerbank);
     expect(await slugs({ lowStock: true })).toContain(powerbank);
+    expect(await slugs({ onSale: true })).toEqual(["nura-tab-11", "rannan-speaker"]);
   });
   it("saves an uploaded picture and removes it when replaced", async () => {
     const [category] = await listCategories(db);

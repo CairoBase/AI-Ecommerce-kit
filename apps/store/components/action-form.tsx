@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, type ReactNode } from "react";
 import type { FormState } from "@/lib/actions";
 
 /** A form that keeps what was typed when the server reports an error. */
@@ -16,6 +16,8 @@ export function ActionForm(props: {
   children?: ReactNode;
 }) {
   const [state, run, pending] = useActionState(props.action, {});
+  // For browsers that do not report cookie changes to CartCount.
+  useEffect(() => void window.dispatchEvent(new Event("cart")), [state]);
   return (
     <form
       className={props.className}

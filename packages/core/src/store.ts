@@ -1,4 +1,4 @@
-import type { BusinessPreset, CountryPreset, Field, PaymentProvider, ShippingProvider, Text } from "./types";
+import type { BusinessPreset, CountryPreset, Field, HomeSection, PaymentProvider, ShippingProvider, Text, Theme } from "./types";
 
 export interface StoreConfig {
   name: Text;
@@ -6,6 +6,9 @@ export interface StoreConfig {
   business: BusinessPreset;
   locales: string[];
   defaultLocale: string;
+  theme: Theme;
+  /** The home page, from top to bottom. */
+  home: HomeSection[];
   payments: PaymentProvider[];
   shipping: ShippingProvider;
   /** Shows the demo notice and the CairoBase services link in the footer. Set to false before launch. */

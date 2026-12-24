@@ -7,6 +7,8 @@ import { readCart } from "@/lib/cart";
 import { db } from "@/lib/db";
 import { pageI18n } from "@/lib/i18n";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/checkout">): Promise<Metadata> {
   return { title: (await pageI18n(params)).m.checkout };
 }

@@ -17,7 +17,9 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 | Form handlers | `apps/store/lib/actions.ts`, `apps/store/lib/admin-actions.ts` |
 | Uploaded pictures | `apps/store/lib/upload.ts`, `apps/store/app/images/` |
 | Search engine data | `apps/store/lib/site.ts`, `apps/store/app/sitemap.ts`, `apps/store/app/robots.ts` |
-| Styles | `apps/store/app/globals.css` |
+| Colours, corners, font | `theme` in `store.config.ts`; themes in `presets/themes.ts` |
+| Home page order and content | `home` in `store.config.ts`; components in `apps/store/components/sections.tsx` |
+| Other styles | `apps/store/app/globals.css` |
 
 ## Commands
 
@@ -25,6 +27,7 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 - `npm run dev:local`: starts a local database, updates it, adds demo products and starts the store on port 3000. Needs no other setup.
 - `npm test`: core and order tests. Needs no database.
 - `npm run typecheck`
+- `npm run measure -- http://localhost:3000`: page weight and response time of a running production build. Fails above the JavaScript limit.
 - `npm run build`
 - `npm run db:generate`: creates a migration after editing `packages/db/src/schema.ts`. Never edit a migration that has been released.
 
@@ -36,7 +39,10 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 - Every admin page and admin action calls `requireAdmin` first.
 - Nothing specific to a country, business or provider goes in `packages/core`, `packages/db` or `apps/store`, except `store.config.ts`.
 - Text the customer sees goes in `packages/locales`, in every language. TypeScript reports missing keys.
-- Use logical CSS properties (`margin-inline`, `text-align: start`), so right-to-left layouts work.
+- Use logical CSS properties (`margin-inline`, `text-align: start`), so right-to-left layouts work. A test rejects `left` and `right`.
+- Use theme variables such as `var(--accent)` in styles, not fixed colours.
+- The home, category and product pages are cached. Do not read cookies, headers or `searchParams` in them or in the shop layout. After changing products, call `revalidatePath`.
+- Add `"use client"` only to small components that need it. Importing `lib/i18n` or `packages/locales` there sends every translation to the browser; only the checkout form does so.
 
 ## Recipes
 
@@ -45,5 +51,9 @@ An e-commerce starter kit. One core, plus presets and adapters chosen in `apps/s
 **Switch country:** change `country` in `store.config.ts`, replace the region codes and prices below it, and use a new database. Saved prices are not converted.
 
 **Add a product field:** add it to `attributes` in the business preset. The admin form and product page pick it up. No migration is needed.
+
+**Add a theme:** copy one in `presets/themes.ts`, change its colours and add its name to `packages/cli/src/options.js`. Tests check that text is readable.
+
+**Add a home section:** describe it in `HomeSection` in `packages/core/src/types.ts`, then add its component and case in `sections.tsx`.
 
 **Add a language:** copy `packages/locales/en.ts`, type it as `Messages`, register it in `packages/locales/index.ts`, and add its code to `locales` in `store.config.ts`. Presets fall back to English for text they do not have.

@@ -7,6 +7,8 @@ import { OrderProgress } from "@/components/order-progress";
 import { db } from "@/lib/db";
 import { fill, pageI18n } from "@/lib/i18n";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: PageProps<"/[locale]/order/[id]">): Promise<Metadata> {
   return { title: (await pageI18n(params)).m.orderSummary, robots: { index: false } };
 }

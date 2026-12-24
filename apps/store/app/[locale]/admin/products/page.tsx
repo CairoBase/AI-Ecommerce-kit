@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LOW_STOCK } from "@kit/core";
 import { listProducts } from "@kit/db";
 import { pageNumber, Pagination, withQuery } from "@/components/pagination";
+import { ProductImage } from "@/components/product-image";
 import { Price } from "@/components/price";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -57,7 +58,7 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
                 <tr key={v.id}>
                   <td>
                     <div className="named">
-                      <span className="tile">{p.imageUrl && <img src={p.imageUrl} alt="" loading="lazy" />}</span>
+                      <span className="tile"><ProductImage src={p.imageUrl} sizes="3rem" /></span>
                       <div>
                         <Link href={`${path}/${p.id}`}>{t(p.name)}</Link>
                         <small>{t(v.label)}{!p.active && ` · ${m.admin.hidden}`}</small>

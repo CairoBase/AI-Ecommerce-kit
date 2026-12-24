@@ -18,6 +18,40 @@ export interface Field {
   uppercase?: boolean;
 }
 
+/** Colours are any CSS colour. Every page takes its look from these values. */
+export interface Theme {
+  /** Sets dark form controls and scroll bars. */
+  dark?: boolean;
+  ink: string;
+  muted: string;
+  paper: string;
+  /** Background of cards, summaries and pictures. */
+  panel: string;
+  panelHover: string;
+  line: string;
+  /** Border of inputs. */
+  field: string;
+  accent: string;
+  accentHover: string;
+  onAccent: string;
+  sale: string;
+  onSale: string;
+  /** The strip at the top of the store. */
+  bar: string;
+  onBar: string;
+  /** Corner size, such as "8px" or "0". */
+  radius: string;
+  /** CSS font-family. The default is IBM Plex Sans Arabic, which covers Arabic and Latin. */
+  font?: string;
+}
+
+/** Parts of the home page. Each type has a component in apps/store/components/sections.tsx. */
+export type HomeSection =
+  | { type: "hero"; title?: Text; text?: Text }
+  | { type: "categories" }
+  | { type: "products"; title?: Text; category?: string; sale?: boolean; limit?: number }
+  | { type: "banner"; title: Text; text?: Text; link?: { href: string; label: Text } };
+
 export interface Region {
   code: string;
   name: Text;

@@ -29,7 +29,7 @@ export function checkFolder(folder) {
   }
 }
 
-export function createStore({ template, folder, country, languages, name }) {
+export function createStore({ template, folder, country, languages, name, theme = "emerald" }) {
   checkFolder(folder);
   const target = path.resolve(folder);
   const at = (...parts) => path.join(target, ...parts);
@@ -57,6 +57,7 @@ export function createStore({ template, folder, country, languages, name }) {
     source = source.replace(/^\/\/ To open an Egyptian store.*\n/m, "");
     source = replace(source, /locales: \[.*?\]/, `locales: ${JSON.stringify(languages).replaceAll(",", ", ")}`);
     source = replace(source, /defaultLocale: ".*?"/, `defaultLocale: ${JSON.stringify(languages[0])}`);
+    source = replace(source, /theme: themes\.\w+/, `theme: themes.${theme}`);
     if (name) {
       const names = languages.map((l) => `${l}: ${JSON.stringify(name)}`).join(", ");
       source = replace(source, /name: \{.*?\}/, `name: { ${names} }`);

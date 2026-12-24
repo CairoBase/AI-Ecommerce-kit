@@ -47,6 +47,7 @@ export interface ProductFilter {
   search?: string;
   inStock?: boolean;
   lowStock?: boolean;
+  onSale?: boolean;
   includeInactive?: boolean;
   /** Leaves this product out, for "you may also like". */
   excludeId?: string;
@@ -71,6 +72,7 @@ export async function listProducts(db: Db, filter: ProductFilter = {}) {
     filter.excludeId ? ne(products.id, filter.excludeId) : undefined,
     filter.inStock ? hasVariant(sql`${variants.stock} > 0`) : undefined,
     filter.lowStock ? hasVariant(sql`${variants.stock} <= ${LOW_STOCK}`) : undefined,
+    filter.onSale ? hasVariant(sql`${variants.compareAtPrice} is not null and ${variants.stock} > 0`) : undefined,
     ...words.map((word) => sql`${searchText} like ${`%${word.replace(/[\\%_]/g, "\\$&")}%`}`),
   );
   const order = { newest: desc(products.createdAt), "price-asc": sql`${lowestPrice} asc`, "price-desc": sql`${lowestPrice} desc` };

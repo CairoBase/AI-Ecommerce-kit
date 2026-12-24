@@ -6,12 +6,17 @@ import { LOW_STOCK, toMajor } from "@kit/core";
 import { getProduct, listCategories, listProducts } from "@kit/db";
 import { ActionForm } from "@/components/action-form";
 import { Price } from "@/components/price";
+import { ProductImage } from "@/components/product-image";
 import { ProductCard } from "@/components/product-card";
 import { addToCart } from "@/lib/actions";
 import { db } from "@/lib/db";
 import { fill, pageI18n } from "@/lib/i18n";
 import { alternates, siteUrl } from "@/lib/site";
 import store from "@/store.config";
+
+// Built on the first visit, then served from the cache. Admin changes refresh it at once.
+export const revalidate = 300;
+export const generateStaticParams = () => [];
 
 const load = cache(async (slug: string) => {
   const product = await getProduct(db(), { slug });
@@ -57,11 +62,11 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
     <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <nav className="crumbs" aria-label={m.categories}>
-      <Link href={`/${locale}`}>{m.allProducts}</Link>
-      {category && <Link href={`/${locale}?category=${category.slug}`}>{t(category.name)}</Link>}
+      <Link href={`/${locale}/search`}>{m.allProducts}</Link>
+      {category && <Link href={`/${locale}/c/${category.slug}`}>{t(category.name)}</Link>}
     </nav>
     <article className="product">
-      <div className="tile">{product.imageUrl && <img src={product.imageUrl} alt={t(product.name)} />}</div>
+      <div className="tile"><ProductImage src={product.imageUrl} alt={t(product.name)} sizes="(min-width: 800px) 24rem, 72vw" first /></div>
       <div>
         <h1>{t(product.name)}</h1>
         <p>{t(product.description)}</p>

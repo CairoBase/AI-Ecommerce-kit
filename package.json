@@ -15,6 +15,7 @@
     "dev:local": "npm run dev:local -w store",
     "build": "npm run build -w store",
     "start": "npm run start -w store",
+    "measure": "node scripts/measure.mjs",
     "typecheck": "npm run typecheck -w store && tsc -p tsconfig.json",
     "test": "vitest run"
   },

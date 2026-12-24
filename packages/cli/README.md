@@ -22,6 +22,7 @@ The store opens at http://localhost:3000 with demo products. The database is inc
 |---|---|---|
 | `--country` | `sa` (Saudi Arabia), `eg` (Egypt) | asked; required with `--yes` |
 | `--lang` | `ar`, `en`, or both. The first is the default language | `ar,en` |
+| `--theme` | `emerald` (green), `cobalt` (blue), `night` (dark) | `emerald` |
 | `--name` | Store name | Electronics Store |
 | `--yes` | Ask nothing and use defaults | |
 | `--no-install` | Do not run `npm install` | |

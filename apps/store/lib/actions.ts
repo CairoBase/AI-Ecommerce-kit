@@ -39,6 +39,11 @@ export async function setQuantity(form: FormData) {
   );
 }
 
+/** Cached product pages show stock and prices, so refresh the ones in this order. */
+function refreshProducts(slugs: string[]) {
+  for (const locale of store.locales) for (const slug of new Set(slugs)) revalidatePath(`/${locale}/product/${slug}`);
+}
+
 export async function submitOrder(_: FormState, form: FormData): Promise<FormState> {
   const { m, locale } = i18n(String(form.get("locale")));
   const { country } = store;
@@ -56,10 +61,12 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
   if (fields.length > 0 || !phone) return { error: m.errors.INVALID, fields };
 
   let orderId: string;
+  let slugs: string[] = [];
   try {
     // Leaves out products no longer sold, as the cart page does. If that changes
     // the total the customer saw, placeOrder refuses the order.
     const lines = await getCartLines(db(), await readCart());
+    slugs = lines.map((l) => l.product.slug);
     const order = await placeOrder(db(), store, {
       checkoutKey: z.uuid().parse(input.checkoutKey),
       items: lines.map((l) => ({ variantId: l.variant.id, quantity: l.quantity })),
@@ -74,9 +81,11 @@ export async function submitOrder(_: FormState, form: FormData): Promise<FormSta
     orderId = order.id;
   } catch (error) {
     if (!(error instanceof OrderError)) throw error;
-    revalidatePath("/", "layout");
+    refreshProducts(slugs);
+    revalidatePath(`/${locale}/checkout`);
     return { error: m.errors[error.code] };
   }
+  refreshProducts(slugs);
   await writeCart([]);
   redirect(`/${locale}/order/${orderId}`);
 }

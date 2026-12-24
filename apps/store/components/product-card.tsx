@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ProductWithVariants } from "@kit/db";
 import { i18n } from "@/lib/i18n";
 import store from "@/store.config";
+import { ProductImage } from "./product-image";
 import { discountPercent, Price } from "./price";
 
 export function ProductCard({ product, locale }: { product: ProductWithVariants; locale: string }) {
@@ -13,7 +14,7 @@ export function ProductCard({ product, locale }: { product: ProductWithVariants;
   return (
     <Link href={`/${locale}/product/${product.slug}`} className={inStock ? "card" : "card sold-out"}>
       <span className="tile">
-        {product.imageUrl && <img src={product.imageUrl} alt="" loading="lazy" />}
+        <ProductImage src={product.imageUrl} sizes="(min-width: 800px) 18rem, 45vw" />
         {!inStock ? <span className="badge">{m.outOfStock}</span> : discount > 0 && <span className="badge sale"><bdi>−{discount}%</bdi></span>}
       </span>
       <b>{t(product.name)}</b>

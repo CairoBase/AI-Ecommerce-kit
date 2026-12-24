@@ -5,7 +5,7 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { checkFolder, createStore } from "../src/create.js";
-import { countries, help, languages, parseCountry, parseFolder, parseLanguages, parseOptions, UsageError } from "../src/options.js";
+import { countries, help, languages, parseCountry, parseFolder, parseLanguages, parseOptions, parseTheme, themes, UsageError } from "../src/options.js";
 
 const template = fileURLToPath(new URL("../template", import.meta.url));
 
@@ -43,8 +43,9 @@ async function complete(options) {
     checkFolder(folder);
     const country = options.country ?? (await ask(prompt, `Country: ${choices(countries)}`, "sa", parseCountry));
     const chosen = options.languages ?? (await ask(prompt, `Languages: ${choices(languages)}`, "ar,en", parseLanguages));
+    const theme = options.theme ?? (await ask(prompt, `Theme: ${choices(themes)}`, "emerald", parseTheme));
     const name = options.name ?? ((await prompt.question("Store name (Electronics Store): ")).trim() || undefined);
-    return { ...options, folder, country, languages: chosen, name };
+    return { ...options, folder, country, languages: chosen, theme, name };
   } finally {
     prompt.close();
   }
@@ -65,6 +66,7 @@ async function main() {
   console.log(`\nCreated ${target}`);
   console.log(`  Country    ${countries[chosen.country]}`);
   console.log(`  Languages  ${chosen.languages.map((l) => languages[l]).join(", ")}`);
+  console.log(`  Theme      ${chosen.theme ?? "emerald"}`);
   console.log("  Business   Electronics");
   console.log("  Payment    Cash on delivery");
   console.log("  Shipping   Flat rate\n");

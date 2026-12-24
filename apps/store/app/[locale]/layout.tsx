@@ -1,13 +1,12 @@
 import "@fontsource/ibm-plex-sans-arabic/400.css";
-import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/700.css";
 import "../globals.css";
 import type { Metadata } from "next";
 import { direction, fill, i18n } from "@/lib/i18n";
+import { TextsProvider } from "@/components/texts";
 import { siteUrl } from "@/lib/site";
+import { themeCss } from "@/lib/theme";
 import store from "@/store.config";
-
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { m, t } = i18n((await params).locale);
@@ -21,10 +20,16 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[locale]">) {
-  const { locale } = i18n((await params).locale);
+  const { locale, m } = i18n((await params).locale);
+  const { notFound, notFoundHint, continueShopping, somethingWrong, tryAgain } = m;
   return (
     <html lang={locale} dir={direction(locale)}>
-      <body>{children}</body>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss(store.theme) }} />
+      </head>
+      <body>
+        <TextsProvider value={{ locale, notFound, notFoundHint, continueShopping, somethingWrong, tryAgain }}>{children}</TextsProvider>
+      </body>
     </html>
   );
 }

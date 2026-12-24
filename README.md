@@ -20,6 +20,12 @@ Open http://localhost:3000. Your admin password is in `apps/store/.env`.
 
 For Egypt, use `--country eg`. Leave out `--yes` to be asked instead.
 
+## Fast, flexible and right-to-left
+
+- **Fast:** home, category and product pages are cached and refresh when you edit a product. Uploaded pictures are resized for each screen.
+- **Flexible:** choose a theme (`emerald`, `cobalt` or `night`) and arrange the home page in `store.config.ts`.
+- **Right-to-left:** one stylesheet serves Arabic and English, and a test rejects styles that only work in one direction.
+
 ## Let us run your store
 
 The kit is free. If you would rather not manage servers, [CairoBase](https://cairobase.com) offers paid plans:

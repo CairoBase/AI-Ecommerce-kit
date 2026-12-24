@@ -1,12 +1,15 @@
 import { parseArgs } from "node:util";
 
 export const countries = { sa: "Saudi Arabia", eg: "Egypt" };
+/** Must match presets/themes.ts; a test checks this. */
+export const themes = { emerald: "Green on white", cobalt: "Blue on white, rounder corners", night: "Dark" };
 export const languages = { ar: "Arabic", en: "English" };
 
 export const help = `Usage: npx create-ai-ecommerce-kit <folder> [options]
 
   --country <code>   ${list(countries)}
   --lang <codes>     ${list(languages)}. Separate with commas; the first is the default. Default: ar,en
+  --theme <name>     ${list(themes)}. Default: emerald
   --name <text>      Store name
   --yes, -y          Ask nothing and use defaults (needs --country)
   --no-install       Do not run npm install
@@ -24,6 +27,12 @@ export function parseCountry(value) {
   const code = value.trim().toLowerCase();
   if (!Object.hasOwn(countries, code)) throw new UsageError(`Unknown country "${value}". Available: ${list(countries)}`);
   return code;
+}
+
+export function parseTheme(value) {
+  const name = value.trim().toLowerCase();
+  if (!Object.hasOwn(themes, name)) throw new UsageError(`Unknown theme "${value}". Available: ${list(themes)}`);
+  return name;
 }
 
 export function parseLanguages(value) {
@@ -48,6 +57,7 @@ export function parseOptions(argv) {
       options: {
         country: { type: "string" },
         lang: { type: "string" },
+        theme: { type: "string" },
         name: { type: "string" },
         yes: { type: "boolean", short: "y" },
         "no-install": { type: "boolean" },
@@ -64,6 +74,7 @@ export function parseOptions(argv) {
     folder: positionals[0] === undefined ? undefined : parseFolder(positionals[0]),
     country: values.country === undefined ? undefined : parseCountry(values.country),
     languages: values.lang === undefined ? undefined : parseLanguages(values.lang),
+    theme: values.theme === undefined ? undefined : parseTheme(values.theme),
     name: values.name?.trim() || undefined,
     yes: values.yes ?? false,
     install: !values["no-install"],

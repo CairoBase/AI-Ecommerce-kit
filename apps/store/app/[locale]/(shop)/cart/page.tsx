@@ -3,11 +3,14 @@ import Link from "next/link";
 import { MAX_QUANTITY } from "@kit/core";
 import { getCartLines } from "@kit/db";
 import { FreeShipping } from "@/components/free-shipping";
+import { ProductImage } from "@/components/product-image";
 import { QuantityForm } from "@/components/quantity-form";
 import { setQuantity } from "@/lib/actions";
 import { readCart } from "@/lib/cart";
 import { db } from "@/lib/db";
 import { fill, pageI18n } from "@/lib/i18n";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/cart">): Promise<Metadata> {
   return { title: (await pageI18n(params)).m.cart };
@@ -33,7 +36,7 @@ export default async function CartPage({ params }: PageProps<"/[locale]/cart">) 
           <ul className="lines">
             {lines.map(({ variant, product, quantity }) => (
               <li key={variant.id}>
-                <span className="tile">{product.imageUrl && <img src={product.imageUrl} alt="" />}</span>
+                <span className="tile"><ProductImage src={product.imageUrl} sizes="4.5rem" /></span>
                 <div>
                   <Link href={`/${locale}/product/${product.slug}`}>{t(product.name)}</Link>
                   <small>{t(variant.label)}</small>

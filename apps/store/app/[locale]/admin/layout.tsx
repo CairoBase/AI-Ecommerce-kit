@@ -7,6 +7,8 @@ import { isAdmin } from "@/lib/auth";
 import { i18n } from "@/lib/i18n";
 import store from "@/store.config";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: LayoutProps<"/[locale]/admin">): Promise<Metadata> {
   return { title: i18n((await params).locale).m.admin.title, robots: { index: false } };
 }
